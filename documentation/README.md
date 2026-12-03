@@ -2,6 +2,10 @@
 
 This folder is where the project's documents live, and it is also how the agent team in `.claude/` learns about the project. The agents' knowledge (the skills in `.claude/skills/`) was written from the files here.
 
+## Using the baseball database
+
+Start with the [package guide](../ingestion/README.md) to activate a snapshot or run a query. The [database documentation](ingestion/README.md) indexes the data dictionary, coverage reports, source manifests and runnable examples.
+
 ## Adding or updating a document
 
 1. Put the file in this folder. PDF, Markdown, text, Word and Excel all work. Replace a file in place when a new version comes out, keeping the same filename.

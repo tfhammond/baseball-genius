@@ -1,0 +1,1 @@
+{"contract_version":"1","domain":"batting","metrics":["ba","tb","hr","ab"],"subjects":[{"type":"player","id":"baderha01"}],"competition_scope":"AL+NL","window":{"type":"season_range","start":2025,"end":2025}}

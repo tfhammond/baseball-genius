@@ -1,0 +1,51 @@
+{
+  "arrival": "synchronized clients, four sequential requests each",
+  "bytes": 2431660032,
+  "cache": "one warmup per request, uncontrolled OS page cache",
+  "cpu_count": 12,
+  "duckdb": "1.5.6",
+  "peak_process_rss_platform_units": 429120,
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.13",
+  "ram_bytes": 16727678976,
+  "runs": [
+    {
+      "cancelled": 0,
+      "errors": 0,
+      "maximum": 0.9523071629955666,
+      "mean_nonqueue": 0.35968968474844587,
+      "mean_queue": 1.742499807733111e-05,
+      "p50": 0.17915516450011637,
+      "p95": 0.9523071629955666,
+      "p99": 0.9523071629955666,
+      "requests": 4,
+      "requests_per_second": 2.7790852234935914,
+      "seconds": 1.4393225390085718,
+      "users": 1
+    },
+    {
+      "cancelled": 0,
+      "errors": 0,
+      "maximum": 3.120046719996026,
+      "mean_nonqueue": 0.5869527078002648,
+      "mean_queue": 0.8252545511626522,
+      "p50": 1.3431434480007738,
+      "p95": 2.702179095998872,
+      "p99": 3.120046719996026,
+      "requests": 80,
+      "requests_per_second": 11.338256234309203,
+      "seconds": 7.055758693997632,
+      "users": 20
+    }
+  ],
+  "snapshot": "c02c7ff7f0304793bccd28e3268dd8e1",
+  "think_time": 0,
+  "threads_per_request": 1,
+  "workers": 4,
+  "workload": [
+    "stints",
+    "dodgers",
+    "contains",
+    "walks"
+  ]
+}

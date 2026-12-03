@@ -88,8 +88,8 @@
       ],
       "note": "Requirements Specification 1.0, read in full: all 24 use cases with failure branches, targets and open issues; functional and non-functional requirements; conceptual data table"
     },
-    "baseball-genius-environment-setup.md": {
-      "sha256": "296703fc594bb2718d446a5f6e83c1c07e3cb17110b9d983cec29a48564c5b81",
+    "batlab-environment-setup.md": {
+      "sha256": "74129705a587d0b42e4864897a877a190182326a785d867e2127c88c0253e21b",
       "synced": "2026-12-02",
       "skills": [
         "backend-conventions",
@@ -97,17 +97,243 @@
         "pr-workflow",
         "CLAUDE.md"
       ],
-      "note": "Teammate setup: uv, .env, shared database, db_smoke, DuckDB snapshot, common failures"
+      "note": "Shared PostgreSQL setup, locked environments, separate ingestion and query workflows, and verification or adoption of the distributed DuckDB file."
     },
-    "baseball-genius-owner-setup.md": {
-      "sha256": "fda68525d60a711f7282d3f2c5b2b5dbd338292d1d22b2cb08320f2c43611673",
+    "batlab-owner-setup.md": {
+      "sha256": "ae9e5c428880044b5fd8ec98c0625b03354e79bfee9f2f7573d66c743bd6de12",
       "synced": "2026-12-02",
       "skills": [
         "backend-conventions",
         "baseball-analysis-guide",
         "baseball-project"
       ],
-      "note": "Owner setup: Neon database, migration coordination, importer kept out of the web app"
+      "note": "Shared PostgreSQL setup, locked environments, separate ingestion and query workflows, and verification or adoption of the distributed DuckDB file."
+    },
+    "ingestion/coverage.md": {
+      "sha256": "e973d3d7d685c7e1d4a4f720d99cc6a4bfd95dc8f6a8b6153e77b070ccc82540",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "coverage records release verification, population coverage or its declared performance workload."
+    },
+    "ingestion/data-dictionary.md": {
+      "sha256": "228e675a4d8c21b592c69d6047a2b5fd13f4319d25166fa6ee02a39851668ff9",
+      "synced": "2026-12-02",
+      "skills": [
+        "backend-conventions",
+        "baseball-analysis-guide"
+      ],
+      "note": "Documents database grains, source identity, designated sides and finality evidence."
+    },
+    "ingestion/examples/contains.json": {
+      "sha256": "2cd34e8a5d9027f3eafcec9fc18662b5c1e71600abcec7165d610605df7214ca",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "Runnable contains query contract used by the ingestion examples and release checks."
+    },
+    "ingestion/examples/dodgers.json": {
+      "sha256": "76519175ec8d1196616a14b239e1a8f4136109363e36551443ecc34f72eed23d",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "Runnable dodgers query contract used by the ingestion examples and release checks."
+    },
+    "ingestion/examples/historical.json": {
+      "sha256": "26102e6bd07d6f9edc143a9895f89e6741133056ba2907bbd853cf8e055af6fc",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "Runnable historical query contract used by the ingestion examples and release checks."
+    },
+    "ingestion/examples/leaders.json": {
+      "sha256": "b70938da5c59dd5076fe741863382f7e7e88c8a107001be6884b4a0b96b1dce4",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "Runnable leaders query contract used by the ingestion examples and release checks."
+    },
+    "ingestion/examples/stints.json": {
+      "sha256": "a183519e40ae0cfec10469fb8358b8bf19d329a7f929b7a2b832388859b19871",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "Runnable stints query contract used by the ingestion examples and release checks."
+    },
+    "ingestion/examples/tracking.json": {
+      "sha256": "94bef659d534b6fdf911aa3f871df7890c85cc37a4fe3c1ed6234312503540e0",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "Runnable tracking query contract used by the ingestion examples and release checks."
+    },
+    "ingestion/examples/walks.json": {
+      "sha256": "fa6a71897d1f7cdb8a1a9fc539b0c8df5c1d3f303b503d273efc7fa661598009",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "Runnable walks query contract used by the ingestion examples and release checks."
+    },
+    "ingestion/manifests/auxiliary-inputs.json": {
+      "sha256": "c7d143aa305ae4108e0829d3f4e2f7a14452bc0513501b5fe278c97ed5731695",
+      "synced": "2026-12-02",
+      "skills": [
+        "backend-conventions",
+        "baseball-project"
+      ],
+      "note": "Pinned input receipts for the auxiliary-inputs release workflow."
+    },
+    "ingestion/manifests/historical-inputs.json": {
+      "sha256": "2c01028fbcf998928d5f02af601d5dc54917d91867ca4c15e51410b86a2fe102",
+      "synced": "2026-12-02",
+      "skills": [
+        "backend-conventions",
+        "baseball-project"
+      ],
+      "note": "Pinned input receipts for the historical-inputs release workflow."
+    },
+    "ingestion/manifests/inputs.json": {
+      "sha256": "b985b525482d968cfc6ad7dd950e20f82d60e148713726e5f07ca6330a6de443",
+      "synced": "2026-12-02",
+      "skills": [
+        "backend-conventions",
+        "baseball-project"
+      ],
+      "note": "Pinned input receipts for the inputs release workflow."
+    },
+    "ingestion/reports/benchmark-initial.json": {
+      "sha256": "41058a7f4d5a9f49742a9639d8ff21256c0c0ab3673cbdf605e36a6a1fd6352b",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "benchmark-initial records release verification, population coverage or its declared performance workload."
+    },
+    "ingestion/reports/benchmark.json": {
+      "sha256": "13977901d0ad4b4fc9263452ce13feb497ff92d9ad37356ab6392bbbf51b5917",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "benchmark records release verification, population coverage or its declared performance workload."
+    },
+    "ingestion/reports/coverage-details.json": {
+      "sha256": "29295fada40c22ee4fec56c4dd7e671463c9f5702026794a8acf8c3c3f25f727",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "coverage-details records release verification, population coverage or its declared performance workload."
+    },
+    "ingestion/reports/game-coverage.csv": {
+      "sha256": "7b504f32e5460ec05ed7d0dd58eb0190237115ce8af62a2975560aeb57237245",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "game-coverage records release verification, population coverage or its declared performance workload."
+    },
+    "ingestion/reports/replay-results.json": {
+      "sha256": "b1c9319635c4f9bf2fa91835ae05b5e2264166fd80a6ac877724c47ccd657875",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "replay-results records release verification, population coverage or its declared performance workload."
+    },
+    "ingestion/reports/savant-adapter-check.json": {
+      "sha256": "ba5579f9c424a587dbfb3b159b01f7451740461b52447d84547026d67bf901f9",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "savant-adapter-check records release verification, population coverage or its declared performance workload."
+    },
+    "ingestion/reports/tracking-2016-09-25.json": {
+      "sha256": "56458f1cf841771378c9923835cd1ad58318a9fdee50d2258a0bc51f3cd6fd5d",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "tracking-2016-09-25 records release verification, population coverage or its declared performance workload."
+    },
+    "ingestion/reports/tracking-2025-09-28.json": {
+      "sha256": "bd1b1d43f6eec991d338057027cc1c659be22e08619f8e980f8d3d1ceda8f901",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "tracking-2025-09-28 records release verification, population coverage or its declared performance workload."
+    },
+    "ingestion/reports/tracking-baseline.json": {
+      "sha256": "994e632a60d5683c7b819ef889c04673a3373bd956454d1b71f1a318027306c3",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "tracking-baseline records release verification, population coverage or its declared performance workload."
+    },
+    "ingestion/reports/verification.json": {
+      "sha256": "ee1201c01702cb9709cd6fb6b2b52e4361a16bde56ba1aea5dbeb5d8c582a357",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "verification records release verification, population coverage or its declared performance workload."
+    },
+    "ingestion/runbook.md": {
+      "sha256": "03d6bdfab668100a5eac4d6f7257d4de33dbb198ccfa47fdfcc04dee02f87c56",
+      "synced": "2026-12-02",
+      "skills": [
+        "backend-conventions",
+        "baseball-project",
+        "testing-playbook"
+      ],
+      "note": "Build, verify, publish or adopt in the shared CLI/Django data directory. Includes source replay and release checks."
+    },
+    "ingestion/schema.md": {
+      "sha256": "883bc9dee9623f53761b6b80e860b916bcad3f59f39d6a93ad77744a98dc87d2",
+      "synced": "2026-12-02",
+      "skills": [
+        "backend-conventions",
+        "baseball-analysis-guide"
+      ],
+      "note": "Documents database grains, source identity, designated sides and finality evidence."
+    },
+    "ingestion/status.md": {
+      "sha256": "a3d6b3948e020d183f78b1a6d359b9bd83f0ea72ebee0b2cbdc29bd292e7bb75",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-project",
+        "testing-playbook"
+      ],
+      "note": "Recorded release status, evidence limits, verified examples and artifact identity."
     }
   }
 }

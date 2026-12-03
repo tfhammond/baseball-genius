@@ -1,0 +1,42 @@
+[
+  {
+    "adapter": 1,
+    "bytes": 817859,
+    "file": "raw/40d6f3efd1cca41d77600a83a883ad9d8da27dd9f369e3a5e1764d2cbe316b51.json",
+    "key": "live-778563",
+    "retrieved": "2026-12-02T00:54:40.211983+00:00",
+    "sha256": "40d6f3efd1cca41d77600a83a883ad9d8da27dd9f369e3a5e1764d2cbe316b51",
+    "status": "rows_downloaded",
+    "url": "https://statsapi.mlb.com/api/v1.1/game/778563/feed/live"
+  },
+  {
+    "adapter": 1,
+    "bytes": 262,
+    "file": "raw/e945970d3a4d1b17afde3ecfc6a444e395dceb14f2c9e4a35d1e06837d79f9b0.json",
+    "key": "current-schedule-2026-12-01",
+    "retrieved": "2026-12-02T01:18:36.525485+00:00",
+    "sha256": "e945970d3a4d1b17afde3ecfc6a444e395dceb14f2c9e4a35d1e06837d79f9b0",
+    "status": "rows_downloaded",
+    "url": "https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=2026-12-01"
+  },
+  {
+    "adapter": 1,
+    "bytes": 754782,
+    "file": "raw/ab5b06799d478c000e6c41571d412b5ebb725738b0ec029669d154b21a5d70d7.zip",
+    "key": "raw-events-1910",
+    "retrieved": "2026-12-02T01:06:58.010353+00:00",
+    "sha256": "ab5b06799d478c000e6c41571d412b5ebb725738b0ec029669d154b21a5d70d7",
+    "status": "rows_downloaded",
+    "url": "https://www.retrosheet.org/events/1910eve.zip"
+  },
+  {
+    "adapter": 1,
+    "bytes": 2527926,
+    "file": "raw/5ece2be6c8ec5b47b9d8d90f2ca533ceca7eee915c7e0997f9bd6d64b879303c.zip",
+    "key": "raw-events-2025",
+    "retrieved": "2026-12-02T01:06:58.970333+00:00",
+    "sha256": "5ece2be6c8ec5b47b9d8d90f2ca533ceca7eee915c7e0997f9bd6d64b879303c",
+    "status": "rows_downloaded",
+    "url": "https://www.retrosheet.org/events/2025eve.zip"
+  }
+]

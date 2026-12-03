@@ -1,0 +1,1 @@
+{"contract_version":"1","domain":"tracking","metrics":["physical_pitches","velocity_mph","whiff_rate","swings","misses"],"subjects":[{"type":"team","id":"LAN"}],"competition_scope":"AL+NL","event_filters":{"pitch_type":"SL"},"window":{"type":"date_range","season":2025,"start":"2025-09-28","end":"2025-09-28"}}
