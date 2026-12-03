@@ -1,0 +1,113 @@
+{
+  "documents": {
+    "Baseball AI Analyst.pdf": {
+      "sha256": "d82b6ab8fc98904fdcdd838e60ebfd8219fa5334e20b1f01eaf20a74ecb5c4d3",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-overview",
+        "baseball-project"
+      ],
+      "note": "Project pitch: the problem, the worked Dodgers example, hard parts, comparison with existing products"
+    },
+    "Baseball Analysis Developer Guide.pdf": {
+      "sha256": "ce05fad801e3a864f38bf57d82fa37def47b530c3efdbe05eda070be36434308",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "baseball-project"
+      ],
+      "note": "Developer Guide 1.0: five components, team tools and links, four phases"
+    },
+    "Baseball Analysis Feature List.pdf": {
+      "sha256": "9235194ced493f4db0b36c67218010c2c7dabd994570706fa26385be314c7a5f",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-overview",
+        "baseball-project"
+      ],
+      "note": "26 planned features with points by phase, 8 additional features, competitor table"
+    },
+    "Baseball Analysis Prototype.pdf": {
+      "sha256": "ece9fa033a3836ee4194293dd7a5d8a76760c3b33f8618e59f27370b5724dad7",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-overview",
+        "baseball-analysis-guide",
+        "baseball-project",
+        "frontend-conventions"
+      ],
+      "note": "Prototype 1.0, all 55 pages of text: every screen, label and state (H01 to H42, V01 to V08a), technical boards T01 to T04; screenshots themselves not viewed"
+    },
+    "Baseball Analysis Test Document.pdf": {
+      "sha256": "80502e36dbe0acd4e042fdbfd4b4a766d939026552411306f346f2c0d9ca24d8",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-analysis-guide",
+        "testing-playbook"
+      ],
+      "note": "Test Specification 1.0: 25 cases and the MOD-01 fixture"
+    },
+    "Baseball Analysis User Manual.pdf": {
+      "sha256": "c8922154ef72566666f33261c4ce14de63d1367f2d24bafddc444d8300ee7354",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-overview",
+        "frontend-conventions"
+      ],
+      "note": "User Manual 1.0: screen steps, labels, troubleshooting messages"
+    },
+    "Baseball Analysis Work Plan and Initial Program Student Work.xlsx": {
+      "sha256": "1c9de6c1e92796182ff57949af937337d89cd4d8b03d7c040363a2b34e30034f",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-project"
+      ],
+      "note": "Initial three-week work plan: seven items, 400 points"
+    },
+    "Design Specification-1.pdf": {
+      "sha256": "065a4c067ba15d4023ae9ad1057cd9ea1ab2c3523426a8bf6f17907a9b77b883",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-overview",
+        "baseball-analysis-guide",
+        "baseball-project",
+        "agents"
+      ],
+      "note": "Design Specification 1.0, including the diagrams: class diagram, entity-relationship diagram, site map, five activity diagrams"
+    },
+    "Requirements Specification.pdf": {
+      "sha256": "38d9a2bdf491913e37456704a7bf5739652cda4fbe3c8d30667c17f1b53baa3a",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-overview",
+        "baseball-analysis-guide",
+        "baseball-project",
+        "backend-conventions",
+        "frontend-conventions",
+        "agents"
+      ],
+      "note": "Requirements Specification 1.0, read in full: all 24 use cases with failure branches, targets and open issues; functional and non-functional requirements; conceptual data table"
+    },
+    "baseball-genius-environment-setup.md": {
+      "sha256": "296703fc594bb2718d446a5f6e83c1c07e3cb17110b9d983cec29a48564c5b81",
+      "synced": "2026-12-02",
+      "skills": [
+        "backend-conventions",
+        "testing-playbook",
+        "pr-workflow",
+        "CLAUDE.md"
+      ],
+      "note": "Teammate setup: uv, .env, shared database, db_smoke, DuckDB snapshot, common failures"
+    },
+    "baseball-genius-owner-setup.md": {
+      "sha256": "fda68525d60a711f7282d3f2c5b2b5dbd338292d1d22b2cb08320f2c43611673",
+      "synced": "2026-12-02",
+      "skills": [
+        "backend-conventions",
+        "baseball-analysis-guide",
+        "baseball-project"
+      ],
+      "note": "Owner setup: Neon database, migration coordination, importer kept out of the web app"
+    }
+  }
+}

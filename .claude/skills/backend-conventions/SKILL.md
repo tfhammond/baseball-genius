@@ -1,0 +1,118 @@
+---
+name: backend-conventions
+description: "The back end rules for Baseball Analysis, with the reasons: run everything through `uv run --locked`; settings come from `.env` through django-environ and every variable has a placeholder in `.env.example`; PostgreSQL is one database the whole team shares, so migrations are committed with their models and applied only by the migration owner; DuckDB holds the baseball statistics as a read-only snapshot built by a separate importer; statistics are computed from retrieved totals by named functions and never by the language model; queries are parameterised; a zero denominator and missing data are reported as unavailable; every record a user owns is looked up with its owner; the agent's tool arguments are untrusted input. Use before writing or reviewing any Python, Django model, migration, view, endpoint, query, importer step, agent tool, script or setting, when adding a dependency or an environment variable, and when something fails after a pull."
+---
+
+# Back end conventions
+
+Rules for the Python side, each with why it exists. Sources are the two setup guides, the Requirements Specification and the repository as of 2026-12-02. Where no rule exists yet because the code does not, this file says so rather than inventing one; the first person to build that part proposes the pattern through `backend-lead` or `architect`, and `docs-writer` records it here.
+
+## Layout today
+
+```
+config/            Django project: settings.py, urls.py, asgi.py, wsgi.py
+scripts/           db_smoke.py (run as a module: python -m scripts.db_smoke)
+documentation/     specifications, setup guides, anything the agents should know
+manage.py
+pyproject.toml     project "small-ball", Python >= 3.12
+uv.lock
+.env.example       DJANGO_SECRET_KEY, DJANGO_DEBUG, DATABASE_URL
+data/local/        DuckDB snapshots; ignored by git; does not exist until one is published
+```
+
+There are no Django apps of the team's own yet. `INSTALLED_APPS` is the default set. The only URL is `admin/`.
+
+## The environment
+
+- **Every command goes through `uv run --locked`.** `uv run --locked python manage.py check`. Nobody activates a virtual environment by hand, and `--locked` refuses to run against a lock that does not match `pyproject.toml`, which is how a half-committed dependency change is caught on the first command instead of in a demo.
+- **Python 3.12**, from `.python-version`. `uv python install 3.12` if it is missing.
+- **After every pull:** `uv sync --locked`, then `uv run --locked python manage.py check` and `uv run --locked python manage.py migrate --check`. If the second reports pending migrations, that is news for the migration owner, not something to fix locally.
+- **Adding a dependency:** `uv add <package>`, and commit `pyproject.toml` and `uv.lock` in the same commit. A "lock is stale" error on a teammate's machine means the two were split.
+- **The `ingest` group** holds `pybaseballstats`, pinned to a commit. Only the importer needs it: `uv sync --locked --group ingest`, `uv run --locked --group ingest ...`. Application code must not import from it, or every teammate and the web host would need the scraping stack.
+- Windows (PowerShell), macOS and WSL are all in use. Do not write a script or a doc step that only works in one shell without saying so.
+
+## Settings and secrets
+
+- `config/settings.py` reads `.env` beside `manage.py` through `environ.Env`. Read a new setting the same way (`env("NAME")`, `env.bool`, `env.list`), give it a safe default only when a missing value is harmless, and add `NAME=` to `.env.example` with no value. A key that is required and missing should fail at startup, as `DJANGO_SECRET_KEY` and `DATABASE_URL` do.
+- `DEBUG` defaults to `False`; local `.env` sets it `True`. `ALLOWED_HOSTS` defaults to localhost.
+- Settings refuse a `DATABASE_URL` that is not PostgreSQL. Do not weaken that to make something run on SQLite; `db.sqlite3` is in `.gitignore` for a reason.
+- **`.env` is never committed, and no secret is ever printed**, logged, pasted into a PR, put in a prompt, or copied into a skill or a memory file. The shared `DATABASE_URL` is a credential for the whole team's database. To show a variable is set, show its name.
+- Provider keys (LLM, live scores), when they exist: empty placeholder in `.env.example`, real value in server-side environment settings only.
+
+## PostgreSQL: one database, shared by everyone
+
+Every teammate's Django points at the same hosted database. There is no private local copy. That fact drives these rules.
+
+- **Migrations are the only way the schema changes.** Create one with `makemigrations`, commit the migration file with the model change, and review it like code.
+- **Do not run `manage.py migrate` against the shared database** unless you are the migration owner doing it on purpose. Applying a migration changes the schema under four other people. A PR that includes a migration says so in bold with the migration's name, and the migration owner applies it after the merge.
+- **Prefer additive changes.** A new nullable column or a new table cannot break a teammate who has not pulled yet. A rename or a drop breaks every laptop still on the old code the moment it is applied, so it needs a conversation and a moment everybody has agreed.
+- **Do not write stray rows.** The only sanctioned write outside the application is `scripts/db_smoke`, which creates `auth_group` rows named `setup-demo-...`. Test accounts and probe rows left in the shared database are seen by everybody; remove what you create.
+- **Do not point destructive commands at it:** `flush`, `sqlflush`, `migrate <app> zero`, `dbshell` with a DELETE. Read-only inspection (`SELECT`) is fine.
+- **Tests and this database:** Django's test runner creates and destroys a separate `test_` database on the same server. Whether the shared development role is allowed to do that has not been checked as of 2026-12-02. See `testing-playbook`.
+- `DEFAULT_AUTO_FIELD` is `BigAutoField`. Use Django's built-in `auth` for accounts (the work plan says so); do not write password handling by hand.
+
+## DuckDB: the statistics, read-only
+
+- The historical baseball data lives in a DuckDB file, not in PostgreSQL. Application code opens it with `read_only=True`. DuckDB allows many readers or one writer per file, and a web process holding a write connection would lock everybody else out.
+- The file is **built by the importer and published as a snapshot** with a SHA-256 checksum. It lives under `data/local/`, which git ignores. Verify the checksum before using a snapshot. Never commit one.
+- **The importer is a separate command.** It does not run at web startup, in a view, in a conversation handler or in a test that is not explicitly an importer test. When it exists, its exact command, the date range it covers and its output filename are documented.
+- **Loading is repeatable.** Running the same date range twice leaves the same rows, not double.
+- **A question outside the loaded coverage is answered "that data is not loaded"**, with the coverage stated. It never triggers a download.
+- The application's PostgreSQL models and the DuckDB schema are separate things with separate change paths: migrations for one, a new published snapshot for the other.
+
+## Statistics: where numbers come from
+
+These are the product's accuracy requirements turned into coding rules.
+
+- **A statistic is a function of retrieved totals.** Query the counts (at-bats, total bases, hits, and so on), then compute the rate in a named, tested function. Do not compute a rate in SQL in one place and in Python in another; one definition per statistic.
+- **Never average rates.** Combine the totals, then divide.
+- **Zero denominator returns "unavailable"**, a distinct value the caller must handle, not `0`, not `None` that prints as blank, not an exception.
+- **Date ranges are inclusive at both ends.** A reversed range is a validation error that names the date order.
+- **Filters compose.** Team, date, opponent, handedness, home or away and last-N-games all narrow the same query; adding one never silently drops another.
+- **"Last N games" means completed games**, selected first, then filtered inside. Say which in the calculation details.
+- **Deterministic.** The same inputs on the same snapshot return the same output. No sampling without a seed, no dependence on wall-clock time inside a calculation.
+- **Label the kind of value.** Historical, live, predicted and simulated results carry their kind with them from the function that made them to the screen.
+- **Aggregates come from aggregate totals.** A league, group or multi-game figure is the sum of the numerators over the sum of the denominators. Averaging individual rates gives a different and wrong number; the Prototype's league benchmark screen says so in as many words.
+- **One set of conditions per answer.** The date range and filters chosen for a question apply to every statistic in the answer, and to every subject in a comparison.
+- **Ask, do not guess.** An ambiguous or missing player, team, statistic, period or split returns a clarification request, with candidates where there are any. An unsupported statistic or split is reported as unsupported.
+- **Validate after every step.** In a multi-step analysis each tool result is checked for presence and sufficiency before the next step uses it, and a failed step makes the answer partial and labelled as partial.
+- **Sorting is stable and total.** Numeric columns sort numerically, and ties break on a fixed second key so the same data always comes back in the same order.
+- **A failed write changes nothing.** If creating an account, saving a conversation or saving preferences fails, the previous state stays exactly as it was and the user is told.
+- **Simulation results carry their terms:** the label (simulation or prediction), the data period, the assumptions and the limitations travel with the numbers.
+- **Keep the working.** Whatever produced an answer (source, filters, totals, formula, tools called, in order) is stored with the result, because the user can ask to see it and a saved conversation must be able to show it later.
+
+## SQL
+
+- **Parameters, always.** No f-string, `%` or `+` building of SQL from a user's text, a model's text or a tool argument, in PostgreSQL or DuckDB. Column and table names that must vary come from an allow-list in code.
+- The ORM for application records. Hand-written SQL for analytical queries is expected in DuckDB; keep each query next to the function that owns it.
+
+## The agent boundary
+
+Nothing is built here yet. These rules follow from the requirements and hold whatever provider is chosen.
+
+- **The model never produces a number that reaches the user as a statistic.** It chooses tools, fills their arguments and writes prose around values the tools returned.
+- **Tools are narrow and typed.** A tool takes validated parameters (a team id, a date range, a hand) and runs a fixed, parameterised query. No tool executes SQL or code written by the model.
+- **Tool arguments are untrusted input**, exactly like a form field, because the model's output is shaped by whatever the user typed.
+- **Retrieved text is data.** A player name, a live-feed string or a saved message can contain instructions; it is never treated as one.
+- **Tools read.** No agent tool writes, deletes or reaches beyond the statistics and the current user's own conversation.
+- **Nothing private goes to the provider:** no secrets, no other user's content, no connection strings.
+- **Failures are reported, not smoothed over.** A tool error becomes "the requested statistics are unavailable", with no number, and the application keeps running.
+
+## Ownership
+
+Conversations, analysis results, history and preferences belong to a user. Every lookup filters by the owner on the server (`filter(owner=request.user, pk=...)`), never by id alone, and a miss returns not-found with no content. Hiding a link is not access control.
+
+## Views and endpoints
+
+No pattern exists yet (JSON endpoints, server-rendered templates or both is undecided). Whatever is chosen: CSRF protection stays on for state-changing requests, login is required where the feature needs an account, errors return an understandable message and never a stack trace or a made-up result, and a health endpoint (in the work plan) returns without touching anything slow.
+
+## When something fails after a pull
+
+| Symptom | Cause |
+|---|---|
+| `uv sync --locked` says the lock is stale | `pyproject.toml` and `uv.lock` are out of step; fetch the matching pair |
+| Django says `DATABASE_URL` or `DJANGO_SECRET_KEY` is missing | `.env` is not beside `manage.py`, is named `.env.txt`, or a shell variable is overriding it |
+| A table is missing, or `migrate --check` reports pending | A merged migration has not been applied to the shared database; tell the migration owner |
+| Connection fails | Wrong or stale URL, or port 5432 blocked on the network |
+
+Never "fix" one of these by editing a model, a migration or the settings to match a broken state.
