@@ -1,13 +1,13 @@
 ---
 name: testing-playbook
-description: "How to test a change to Baseball Analysis for real, not just by reading it: sync the locked environment, run the Django checks and the migration check, run the test suite without harming the shared PostgreSQL database, build a small DuckDB fixture with known totals and recompute the expected statistic by hand, start the dev server, check the page in the browser and read the console, run a case from the Test Specification, and clean up afterwards. Use whenever asked to test, verify, QA, reproduce, check a pull request, confirm a fix works, run the tests, start the app, look at a page in the browser, or rehearse a demo."
+description: "How to test a change to BatLab for real, not just by reading it: sync the locked environment, run the Django checks and the migration check, run the test suite without harming the shared PostgreSQL database, build a small DuckDB fixture with known totals and recompute the expected statistic by hand, start the dev server, check the page in the browser and read the console, run a case from the Test Specification, and clean up afterwards. Use whenever asked to test, verify, QA, reproduce, check a pull request, confirm a fix works, run the tests, start the app, look at a page in the browser, or rehearse a demo."
 ---
 
 # Testing a change for real
 
 Reading a diff is not testing it. This is the sequence that catches what reading misses, in the order that wastes the least time. All commands run from the repository root. Say what you ran and what it printed; never report a pass you did not see.
 
-**State of testing on 2026-12-02:** there are no tests in the repository, no test runner has been chosen, and nothing runs in CI. The first tests written set the pattern. Until the team decides otherwise, use Django's built-in runner (`manage.py test`), which needs no new dependency. Adding pytest, Playwright or anything else is a dependency change and goes through `backend-lead`.
+The ingestion suite uses `uv run --locked python -m unittest discover` with temporary DuckDB files and local catalogs. Run `uv run --locked python manage.py check` for Django. Release verification compares membership, outcomes and tracking coverage to retained data and checked-in baselines. [Verification commands](../../../documentation/ingestion/runbook.md)
 
 ## 1. Static checks, a minute
 
@@ -55,7 +55,7 @@ uv run --locked python manage.py test <app>.tests     # one app
 uv run --locked python manage.py test <dotted.path.TestCase.test_name>
 ```
 
-Tests live in the app they test. A new behaviour gets a test beside it, including its refusal path (the wrong owner, the bad input, the missing data). For a focused probe, write a temporary test file, run it, then delete it and confirm `git status --short` is clean. Do not leave probes behind.
+Ingestion regressions live in `tests/` and exercise the public service and CLI. Cover verified results, invalid inputs, missing data and publication as applicable.
 
 External services are never called from a test. The LLM, the live-score provider and `pybaseballstats` are replaced with test doubles that return fixed responses, including a timeout and an error (MOD-05 and INT-03 are written this way).
 

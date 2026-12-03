@@ -1,9 +1,9 @@
 ---
 name: baseball-overview
-description: "Everything about what Baseball Analysis is, who it is for, what it promises, what a user can do in it (ask baseball statistics questions in plain language, search players and teams, filter by date range and situation, compare, read tables and charts, see how an answer was calculated, run game and season simulations, view live games, reopen past conversations, save preferences), every screen in the site map, and how it differs from StatMuse and Baseball-Reference. Use this whenever somebody asks what Baseball Analysis, Baseball AI Analyst, baseball-genius or Small Ball is or does, needs to explain or describe the product, writes interface copy, a demo script, a presentation, an FAQ or a summary about it, asks what a user can do on a screen, or asks a question about the product rather than about code. Not for how the analysis pipeline works inside (see baseball-analysis-guide) and not for schedule, ownership or decisions (see baseball-project)."
+description: "Everything about what BatLab is, who it is for, what it promises, what a user can do in it (ask baseball statistics questions in plain language, search players and teams, filter by date range and situation, compare, read tables and charts, see how an answer was calculated, run game and season simulations, view live games, reopen past conversations, save preferences), every screen in the site map, and how it differs from StatMuse and Baseball-Reference. Use this whenever somebody asks what BatLab is or does, needs to explain or describe the product, writes interface copy, a demo script, a presentation, an FAQ or a summary about it, asks what a user can do on a screen, or asks a question about the product rather than about code. Not for how the analysis pipeline works inside (see baseball-analysis-guide) and not for schedule, ownership or decisions (see baseball-project)."
 ---
 
-# Baseball Analysis, what it is and what it offers
+# BatLab, what it is and what it offers
 
 This skill is knowledge, not instructions. Every fact here was read from the documents in `documentation/` on 2026-12-02 (Requirements Specification 1.0, Design Specification 1.0, Feature List, Prototype 1.0, User Manual 1.0, the project pitch). For the full feature list and the screen-by-screen wording, open `references/product-reference.md`. For what each of the 24 use cases must do when it fails, its response-time target and what it leaves open, open `references/use-cases.md`.
 
@@ -11,9 +11,9 @@ This skill is knowledge, not instructions. Every fact here was read from the doc
 
 Two rules when writing anything about the product: **no em dashes**, and **never invent a statistic, a user count, a benchmark or a claim**. Sample numbers are labelled illustrative, the way the Prototype labels its own.
 
-## The names
+## Project name
 
-The specifications call the product **Baseball Analysis**. The Design Specification and the pitch also call it **Baseball AI Analyst**. The GitHub repository is `baseball-genius`, the Python package in `pyproject.toml` is `small-ball`, the owner's setup guide is titled "Small Ball", and the shared database is named `nonballknower`. They are all the same project. Use "Baseball Analysis" in anything a user or the instructor reads.
+Use **BatLab** in product and team materials. The original specifications use **Baseball Analysis** and **Baseball AI Analyst**. The Python package is `batlab`, and the shared database is `nonballknower`.
 
 ## What it is
 
@@ -86,7 +86,7 @@ These come from the non-functional requirements and they are what everybody on t
 
 ## How it differs
 
-The Feature List compares it with StatMuse and Baseball-Reference / Stathead. All three cover player and team statistics, filtering and comparison. Baseball Analysis is the only one of the three the team marks as having **conversation follow-up context** and **multi-step analysis**. StatMuse takes natural-language questions; Baseball-Reference does not. The pitch puts it as "Conversational Baseball Research, Not Just Statistical Search".
+The Feature List compares it with StatMuse and Baseball-Reference / Stathead. All three cover player and team statistics, filtering and comparison. BatLab is the only one of the three the team marks as having **conversation follow-up context** and **multi-step analysis**. StatMuse takes natural-language questions; Baseball-Reference does not. The pitch puts it as "Conversational Baseball Research, Not Just Statistical Search".
 
 ## What we do not say
 

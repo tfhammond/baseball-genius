@@ -1,6 +1,6 @@
 ---
 name: baseball-project
-description: "The state and shape of the Baseball Analysis project: what is built versus only designed, the four phases and their deliverables, the initial three-week work plan, the stack that is decided (Python 3.12, Django 5.2, PostgreSQL on Neon, DuckDB, uv, pybaseballstats, JavaScript in the browser), the constraints from the requirements (accuracy, response times, security, compatibility), the team's tools (GitHub, Jira board SCRUM, Figma, Discord), the decisions already made, and the questions the documents leave open. Use when asked what phase the project is in, what is due, who is in charge of a piece, whether something was already decided, what the constraints are, whether an idea fits the scope, how big a feature is, or what is still undecided. Also the record of where the specifications disagree with each other."
+description: "The state and shape of the BatLab project: what is built versus only designed, the four phases and their deliverables, the initial three-week work plan, the stack that is decided (Python 3.12, Django 5.2, PostgreSQL on Neon, DuckDB, uv, pybaseballstats, JavaScript in the browser), the constraints from the requirements (accuracy, response times, security, compatibility), the team's tools (GitHub, Jira board SCRUM, Figma, Discord), the decisions already made, and the questions the documents leave open. Use when asked what phase the project is in, what is due, who is in charge of a piece, whether something was already decided, what the constraints are, whether an idea fits the scope, how big a feature is, or what is still undecided. Also the record of where the specifications disagree with each other."
 ---
 
 # The project: state, plan, constraints, decisions
@@ -11,17 +11,17 @@ Knowledge, read on 2026-12-02 from the documents in `documentation/` and from th
 
 A senior project (CECS 491A, Senior Project I) by a team of five: a web application for asking baseball statistics questions in plain language and getting data-backed answers. Product detail is in `baseball-overview`; the pipeline is in `baseball-analysis-guide`.
 
-## What exists on `main` (checked 2026-12-02)
+## What exists in this checkout
 
-| Exists | Where |
+| Implemented | Entry point |
 |---|---|
-| Django 5.2 project skeleton, default apps only, the admin URL | `config/` |
-| Settings read from `.env` through django-environ; PostgreSQL enforced | `config/settings.py` |
-| A database smoke test that writes and reads one row in `auth_group` | `scripts/db_smoke.py` |
-| Locked dependencies, including an `ingest` group pinning pybaseballstats to a commit | `pyproject.toml`, `uv.lock` |
-| Setup guides for teammates and for the repository owner | `documentation/` |
+| Django administration and authenticated statistical tools | `config/`, `ingestion/queries/http.py` |
+| Retrosheet, Lahman, Chadwick, MLB and Baseball Savant acquisition | `ingestion/acquisition/` |
+| DuckDB builds, publication, adoption and rollback | `python -m ingestion --help` |
+| Statistical queries, research and saved evidence | `ingestion/queries/` |
+| Offline tests and release verification | `tests/`, `ingestion/reports/` |
 
-**Does not exist yet:** any Django app, model or migration of the team's own; signup, login or any page; templates, static files or JavaScript; the importer; a DuckDB dataset; any query tool; the agent; tests; CI; a deployed site. Two pull requests have merged, both environment setup.
+The conversation agent, product screens and simulations remain planned. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
 
 ## The plan
 
@@ -58,8 +58,8 @@ The dependencies inside it: the search endpoint needs the name lookup; the accou
 - **Two databases, two jobs:** PostgreSQL for application records, conversations and analysis metadata; DuckDB for analytical queries over historical statistics.
 - **One shared PostgreSQL database**, hosted on Neon, that every teammate connects to with a direct (unpooled) connection. Its URL is private and never committed.
 - **One migration owner.** Migrations are merged with their models; applying them to the shared database is coordinated by the repository owner or one designated teammate.
-- **Data source for history:** `pybaseballstats`, pinned to a specific commit, in an optional `ingest` dependency group so only the data owner installs it.
-- **The importer is a separate command**, outside web startup and conversation handlers. Local query development uses a published DuckDB snapshot verified by checksum, under `data/local/`.
+- Baseball Savant downloads use PyPI `pybaseballstats==0.6.5` in the locked optional `ingest` group. Retrosheet, Lahman, Chadwick and MLB have separate adapters.
+- Owners build and publish snapshots with `python -m ingestion`. Teammates run `adopt ID --sha256 SHA256 --file PATH` to verify and activate the shared file.
 - **Dependencies change as a pair:** `pyproject.toml` and `uv.lock` together.
 - **Design reference:** the Figma prototype. Planned architecture: the Design Specification's class diagram and site map.
 - **Supported browsers:** desktop Chrome and Firefox are the ones named.
@@ -81,7 +81,7 @@ The pitch names the hard parts in advance: the statistical query engine ("likely
 
 ## Team tools
 
-- **GitHub:** the team's public `baseball-genius` repository. Collaboration and progress run through it.
+- **GitHub:** collaboration and progress run through the team's [public BatLab repository](../../../documentation/batlab-environment-setup.md#2-clone-and-install-the-locked-python-environment).
 - **Jira:** a board on `baseballanalysis.atlassian.net`, project key `SCRUM`. Tasks are assigned there.
 - **Figma:** the prototype; access is requested from its owner.
 - **Discord:** the team's server, for questions.
@@ -92,11 +92,11 @@ Links are in the Developer Guide and the teammate setup guide.
 
 Ask the team; do not assume.
 
-- The LLM provider and model, and the tool-calling interface.
-- The live-score provider.
+- The LLM provider, model and conversation integration.
+- How the product will present MLB live scores.
 - The web host, and whether there will be a staging environment (the Test Specification assumes one).
 - The simulation and prediction models.
-- Which batting and pitching statistics count as "supported", and how many seasons the dataset will cover.
+- Scope of future data expansion. The active snapshot advertises its supported methods and metrics through `describe_capabilities`.
 - How the browser talks to Django (JSON endpoints, server-rendered templates, or both) and whether any JavaScript framework or build step is used.
 - A test runner and layout (Django's own or pytest), a linter, a formatter, CI.
 - Who may merge a pull request, and whether a review is required first.
@@ -120,7 +120,6 @@ The Requirements Specification lists its own open issues, use case by use case. 
 
 - **Phase placement.** The Feature List puts single-game simulation in phase 2 and conversation history in phase 3; the Requirements Specification's functional requirements put them in phases 3 and 4. Team and player comparison is phase 4 in the Feature List and phase 3 in the functional requirements.
 - **Accounts.** The Feature List calls the account "optional"; the User Manual has every user log in to reach the dashboard.
-- **The name.** Baseball Analysis, Baseball AI Analyst, Small Ball and baseball-genius are all in use.
 - **Control labels.** `Show Details` (horizontal prototype, use case 19) against `Calculation details` (vertical prototype); `Show chart` against `View Chart`; `Save profile` against `Save Profile`.
 - **The data model.** The entity-relationship diagram draws application and baseball tables as one schema with foreign keys between them, while the decided architecture splits them across PostgreSQL and DuckDB. It stores statistics as JSON per player per game, which cannot express a within-game split such as pitcher handedness, while the work plan builds pitch-level tables that can. It draws its own `user` table with a password hash, while the work plan uses Django auth. Identifiers are UUID in the class diagram and `varchar(8)` in the entity-relationship diagram. Details in `baseball-analysis-guide/references/design-reference.md`.
 - **Response times.** Comparisons and reopening a conversation are given 1 to 2 seconds in their use cases, while the single-subject answers they are built from are given 5 and 10 seconds, and the general requirement gives an ordinary AI answer 10.

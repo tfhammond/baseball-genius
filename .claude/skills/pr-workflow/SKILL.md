@@ -1,6 +1,6 @@
 ---
 name: pr-workflow
-description: "How work gets from a laptop onto `main` in Baseball Analysis: ask the person's name first, update main and sync the locked environment, branch before any edit, commit and push, open a pull request that says what others must do after pulling (a pending migration, a new dependency, a new DuckDB snapshot), and stop, because no agent merges. Use this before any edit to the repo, when starting or finishing a task, when asked to commit, push, open a PR, merge, rebase or resolve a conflict, when something was accidentally edited on main, and when writing a pull request description. Also the rules for what an AI agent may and may not do with git here."
+description: "How work gets from a laptop onto `main` in BatLab: ask the person's name first, update main and sync the locked environment, branch before any edit, commit and push, open a pull request that says what others must do after pulling (a pending migration, a new dependency, a new DuckDB snapshot), and stop, because no agent merges. Use this before any edit to the repo, when starting or finishing a task, when asked to commit, push, open a PR, merge, rebase or resolve a conflict, when something was accidentally edited on main, and when writing a pull request description. Also the rules for what an AI agent may and may not do with git here."
 ---
 
 # From a laptop to `main`

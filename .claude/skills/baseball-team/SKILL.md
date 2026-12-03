@@ -1,9 +1,9 @@
 ---
 name: baseball-team
-description: "Who is who on the Baseball Analysis agent team and how work flows through it: the product manager is the front door everybody talks to first, it interviews, confirms and dispatches to the front end and back end leads, the leads split work for the developers, developers report to leads and leads report to the product manager; QA, the independent PR reviewer and the slop checker check the result; the docs writer reads new documents into the team; a quick fix can go straight to a lead. Use when somebody opens a session, asks which agent to talk to, how to get a feature planned, built, tested or reviewed, how to run or continue an agent, what the agents remember, how to get a new document into the agents' knowledge, or how to add or change an agent or skill. Also the standing rule for the main session: offer the product manager first and delegate by role rather than doing a lead's or reviewer's job inline."
+description: "Who is who on the BatLab agent team and how work flows through it: the product manager is the front door everybody talks to first, it interviews, confirms and dispatches to the front end and back end leads, the leads split work for the developers, developers report to leads and leads report to the product manager; QA, the independent PR reviewer and the slop checker check the result; the docs writer reads new documents into the team; a quick fix can go straight to a lead. Use when somebody opens a session, asks which agent to talk to, how to get a feature planned, built, tested or reviewed, how to run or continue an agent, what the agents remember, how to get a new document into the agents' knowledge, or how to add or change an agent or skill. Also the standing rule for the main session: offer the product manager first and delegate by role rather than doing a lead's or reviewer's job inline."
 ---
 
-# The Baseball Analysis agent team
+# The BatLab agent team
 
 Thirteen agents live in `.claude/agents/`, each a role with its own system prompt, preloaded skills and a memory folder in `.claude/agent-memory/<name>/` that is checked into the repo. Anybody who pulls `main` has all of them. The knowledge they share lives in `.claude/skills/`, and the documents that knowledge was read from live in `documentation/`.
 

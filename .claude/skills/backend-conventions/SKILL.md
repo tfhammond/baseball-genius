@@ -1,6 +1,6 @@
 ---
 name: backend-conventions
-description: "The back end rules for Baseball Analysis, with the reasons: run everything through `uv run --locked`; settings come from `.env` through django-environ and every variable has a placeholder in `.env.example`; PostgreSQL is one database the whole team shares, so migrations are committed with their models and applied only by the migration owner; DuckDB holds the baseball statistics as a read-only snapshot built by a separate importer; statistics are computed from retrieved totals by named functions and never by the language model; queries are parameterised; a zero denominator and missing data are reported as unavailable; every record a user owns is looked up with its owner; the agent's tool arguments are untrusted input. Use before writing or reviewing any Python, Django model, migration, view, endpoint, query, importer step, agent tool, script or setting, when adding a dependency or an environment variable, and when something fails after a pull."
+description: "The back end rules for BatLab, with the reasons: run everything through `uv run --locked`; settings come from `.env` through django-environ and every variable has a placeholder in `.env.example`; PostgreSQL is one database the whole team shares, so migrations are committed with their models and applied only by the migration owner; DuckDB holds the baseball statistics as a read-only snapshot built by a separate importer; statistics are computed from retrieved totals by named functions and never by the language model; queries are parameterised; a zero denominator and missing data are reported as unavailable; every record a user owns is looked up with its owner; the agent's tool arguments are untrusted input. Use before writing or reviewing any Python, Django model, migration, view, endpoint, query, importer step, agent tool, script or setting, when adding a dependency or an environment variable, and when something fails after a pull."
 ---
 
 # Back end conventions
@@ -14,13 +14,15 @@ config/            Django project: settings.py, urls.py, asgi.py, wsgi.py
 scripts/           db_smoke.py (run as a module: python -m scripts.db_smoke)
 documentation/     specifications, setup guides, anything the agents should know
 manage.py
-pyproject.toml     project "small-ball", Python >= 3.12
+pyproject.toml     project "BatLab", Python >= 3.12
 uv.lock
 .env.example       DJANGO_SECRET_KEY, DJANGO_DEBUG, DATABASE_URL
-data/local/        DuckDB snapshots; ignored by git; does not exist until one is published
+ingestion/         acquisition, database builds, queries and reports
+tests/             offline regression suite
+data/local/        local data root, ignored by git
 ```
 
-There are no Django apps of the team's own yet. `INSTALLED_APPS` is the default set. The only URL is `admin/`.
+Django exposes administration and session-authenticated statistical operations at `/api/stats/<operation>/`.
 
 ## The environment
 
@@ -28,12 +30,12 @@ There are no Django apps of the team's own yet. `INSTALLED_APPS` is the default 
 - **Python 3.12**, from `.python-version`. `uv python install 3.12` if it is missing.
 - **After every pull:** `uv sync --locked`, then `uv run --locked python manage.py check` and `uv run --locked python manage.py migrate --check`. If the second reports pending migrations, that is news for the migration owner, not something to fix locally.
 - **Adding a dependency:** `uv add <package>`, and commit `pyproject.toml` and `uv.lock` in the same commit. A "lock is stale" error on a teammate's machine means the two were split.
-- **The `ingest` group** holds `pybaseballstats`, pinned to a commit. Only the importer needs it: `uv sync --locked --group ingest`, `uv run --locked --group ingest ...`. Application code must not import from it, or every teammate and the web host would need the scraping stack.
+- The optional `ingest` group pins PyPI `pybaseballstats==0.6.5` for Savant downloads. Use `uv sync --locked --group ingest` when acquiring pitches.
 - Windows (PowerShell), macOS and WSL are all in use. Do not write a script or a doc step that only works in one shell without saying so.
 
 ## Settings and secrets
 
-- `config/settings.py` reads `.env` beside `manage.py` through `environ.Env`. Read a new setting the same way (`env("NAME")`, `env.bool`, `env.list`), give it a safe default only when a missing value is harmless, and add `NAME=` to `.env.example` with no value. A key that is required and missing should fail at startup, as `DJANGO_SECRET_KEY` and `DATABASE_URL` do.
+- `config/environment.py` loads the repository-root `.env` for Django and the CLI. `INGESTION_DATA` defaults to repository-relative `data/local/analytics`. Add each supported variable to `.env.example`.
 - `DEBUG` defaults to `False`; local `.env` sets it `True`. `ALLOWED_HOSTS` defaults to localhost.
 - Settings refuse a `DATABASE_URL` that is not PostgreSQL. Do not weaken that to make something run on SQLite; `db.sqlite3` is in `.gitignore` for a reason.
 - **`.env` is never committed, and no secret is ever printed**, logged, pasted into a PR, put in a prompt, or copied into a skill or a memory file. The shared `DATABASE_URL` is a credential for the whole team's database. To show a variable is set, show its name.
@@ -55,7 +57,7 @@ Every teammate's Django points at the same hosted database. There is no private 
 
 - The historical baseball data lives in a DuckDB file, not in PostgreSQL. Application code opens it with `read_only=True`. DuckDB allows many readers or one writer per file, and a web process holding a write connection would lock everybody else out.
 - The file is **built by the importer and published as a snapshot** with a SHA-256 checksum. It lives under `data/local/`, which git ignores. Verify the checksum before using a snapshot. Never commit one.
-- **The importer is a separate command.** It does not run at web startup, in a view, in a conversation handler or in a test that is not explicitly an importer test. When it exists, its exact command, the date range it covers and its output filename are documented.
+- Run acquisition and builds outside application requests. Owners publish validated candidates. Teammates activate a shared file with `python -m ingestion adopt ID --sha256 SHA256 --file PATH`. [Operator runbook](../../../documentation/ingestion/runbook.md)
 - **Loading is repeatable.** Running the same date range twice leaves the same rows, not double.
 - **A question outside the loaded coverage is answered "that data is not loaded"**, with the coverage stated. It never triggers a download.
 - The application's PostgreSQL models and the DuckDB schema are separate things with separate change paths: migrations for one, a new published snapshot for the other.
@@ -69,7 +71,7 @@ These are the product's accuracy requirements turned into coding rules.
 - **Zero denominator returns "unavailable"**, a distinct value the caller must handle, not `0`, not `None` that prints as blank, not an exception.
 - **Date ranges are inclusive at both ends.** A reversed range is a validation error that names the date order.
 - **Filters compose.** Team, date, opponent, handedness, home or away and last-N-games all narrow the same query; adding one never silently drops another.
-- **"Last N games" means completed games**, selected first, then filtered inside. Say which in the calculation details.
+- Last-N selection uses the UTC cutoff and a dated observation of final status. A later final play can rule out a game. An earlier play alone leaves its status at the cutoff unresolved.
 - **Deterministic.** The same inputs on the same snapshot return the same output. No sampling without a seed, no dependence on wall-clock time inside a calculation.
 - **Label the kind of value.** Historical, live, predicted and simulated results carry their kind with them from the function that made them to the screen.
 - **Aggregates come from aggregate totals.** A league, group or multi-game figure is the sum of the numerators over the sum of the denominators. Averaging individual rates gives a different and wrong number; the Prototype's league benchmark screen says so in as many words.
@@ -88,7 +90,7 @@ These are the product's accuracy requirements turned into coding rules.
 
 ## The agent boundary
 
-Nothing is built here yet. These rules follow from the requirements and hold whatever provider is chosen.
+The service and JSON contracts are in `ingestion/queries/`. The conversation model and its integration are future work.
 
 - **The model never produces a number that reaches the user as a statistic.** It chooses tools, fills their arguments and writes prose around values the tools returned.
 - **Tools are narrow and typed.** A tool takes validated parameters (a team id, a date range, a hand) and runs a fixed, parameterised query. No tool executes SQL or code written by the model.
@@ -104,7 +106,7 @@ Conversations, analysis results, history and preferences belong to a user. Every
 
 ## Views and endpoints
 
-No pattern exists yet (JSON endpoints, server-rendered templates or both is undecided). Whatever is chosen: CSRF protection stays on for state-changing requests, login is required where the feature needs an account, errors return an understandable message and never a stack trace or a made-up result, and a health endpoint (in the work plan) returns without touching anything slow.
+The authenticated JSON adapter at `/api/stats/<operation>/` uses sessions and CSRF protection. Invalid requests return HTTP 400. Missing data and worker timeouts have structured analysis and delivery states.
 
 ## When something fails after a pull
 
