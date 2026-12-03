@@ -79,6 +79,24 @@ From the non-functional requirements:
 
 The pitch names the hard parts in advance: the statistical query engine ("likely will be the most difficult part"), performance for a conversational product, and accuracy ("most important").
 
+## The sprint meeting and Agile tool demonstration
+
+From the course assignment "Sprint Meeting and Agile Tool Demonstration" in `documentation/`, read 2026-12-02. The team holds a sprint meeting with the instructor, run "as if you were a real Agile software development team", on the project's actual progress and the team's actual Jira data, not a hypothetical. The due date is on Canvas and is not in the document.
+
+Agenda, in the assignment's order:
+
+1. **Sprint progress review:** tasks completed, in progress, unfinished.
+2. **Task updates:** each team member reports their progress; task statuses are updated in the Agile tool; delays, obstacles and dependencies are discussed.
+3. **Problem discussion:** technical or teamwork challenges, possible solutions, and a decision on how to address what is outstanding.
+4. **Next sprint planning:** goals, prioritised tasks, a person responsible for each, target completion dates.
+5. **Agile tool demonstration**, which must include: the product backlog, the sprint backlog, task assignments, the project progress board, and updating task statuses during the meeting.
+
+Expectations: every team member must participate, and an absent member receives 0 points. Be ready to explain the team's decisions, challenges and next steps. The assignment's own reminder: "The goal is not simply to demonstrate an Agile tool. The goal is to demonstrate how your team applies Agile practices."
+
+Submission: a PDF summary of the sprint meeting. The assignment suggests recording the meeting with an AI tool, with consent, and reviewing and editing the generated summary before submitting.
+
+What this asks of the agents: the product manager's status update (merged work, open pull requests, what is in flight) is the raw material for parts 1 and 2, and it must come from the real git and Jira state. Nothing in the summary may describe work as done that is not on `main` or in an open pull request.
+
 ## Team tools
 
 - **GitHub:** collaboration and progress run through the team's [public BatLab repository](../../../documentation/batlab-environment-setup.md#2-clone-and-install-the-locked-python-environment).
