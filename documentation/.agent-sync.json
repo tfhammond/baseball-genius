@@ -1,5 +1,13 @@
 {
   "documents": {
+    "491A 7_Sprint Meeting and Agile Tool Demonstration Assignment.docx": {
+      "sha256": "bbf7038682cd1fe77d15581a6928982a4cd4bb90be4a64baa6b4706b1fc0e9bf",
+      "synced": "2026-12-02",
+      "skills": [
+        "baseball-project"
+      ],
+      "note": "Course assignment: sprint meeting agenda, required parts of the Agile tool demonstration, participation rule, PDF summary"
+    },
     "Baseball AI Analyst.pdf": {
       "sha256": "d82b6ab8fc98904fdcdd838e60ebfd8219fa5334e20b1f01eaf20a74ecb5c4d3",
       "synced": "2026-12-02",

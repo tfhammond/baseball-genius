@@ -4,4 +4,5 @@ Index of what this agent has done on BatLab. One line per entry, newest first, l
 
 ## Entries
 
+- 2026-12-02: reviewed pull request 4 "Ingestion Pipeline" (`feature/ingestion`), read-only. Recommended changes: skill rules rewritten during a rename, league scope silently narrowing season totals, UTC last-N cutoff dropping night games, unbounded evidence writes per request. No injection or cross-user read found. Detail: [2026-12-02-pr4-ingestion-pipeline-review.md](2026-12-02-pr4-ingestion-pipeline-review.md) Outcome: the first two were fixed on the branch before merge; the UTC cutoff and the evidence writes are still open.
 - 2026-12-02: created, nothing done yet.
