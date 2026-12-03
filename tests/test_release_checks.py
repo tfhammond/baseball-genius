@@ -120,7 +120,8 @@ class ReleaseChecks(unittest.TestCase):
     def test_cli_and_django_resolve_project_dotenv_from_another_cwd(self):
         project = PACKAGE.parents[1]
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp) / "checkout"
+            # Resolve first: the temp directory is behind a symlink on macOS.
+            root = Path(tmp).resolve() / "checkout"
             config = root / "config"
             config.mkdir(parents=True)
             for file in ("__init__.py", "environment.py", "settings.py"):

@@ -30,12 +30,12 @@ Django exposes administration and session-authenticated statistical operations a
 - **Python 3.12**, from `.python-version`. `uv python install 3.12` if it is missing.
 - **After every pull:** `uv sync --locked`, then `uv run --locked python manage.py check` and `uv run --locked python manage.py migrate --check`. If the second reports pending migrations, that is news for the migration owner, not something to fix locally.
 - **Adding a dependency:** `uv add <package>`, and commit `pyproject.toml` and `uv.lock` in the same commit. A "lock is stale" error on a teammate's machine means the two were split.
-- The optional `ingest` group pins PyPI `pybaseballstats==0.6.5` for Savant downloads. Use `uv sync --locked --group ingest` when acquiring pitches.
+- The optional `ingest` group pins PyPI `pybaseballstats==0.6.5` for Savant downloads. Use `uv sync --locked --group ingest` when acquiring pitches. Application code must not import from it, or every teammate and the web host would need the scraping stack; the Savant adapter imports it lazily for that reason.
 - Windows (PowerShell), macOS and WSL are all in use. Do not write a script or a doc step that only works in one shell without saying so.
 
 ## Settings and secrets
 
-- `config/environment.py` loads the repository-root `.env` for Django and the CLI. `INGESTION_DATA` defaults to repository-relative `data/local/analytics`. Add each supported variable to `.env.example`.
+- `config/environment.py` loads the repository-root `.env` for Django and the CLI. `INGESTION_DATA` defaults to repository-relative `data/local/analytics`. Read a new setting the same way (`env("NAME")`, `env.bool`, `env.list`), give it a default only when a missing value is harmless, and add it to `.env.example`. A key that is required and missing should fail at startup, as `DJANGO_SECRET_KEY` and `DATABASE_URL` do. A secret gets an empty placeholder, never a value.
 - `DEBUG` defaults to `False`; local `.env` sets it `True`. `ALLOWED_HOSTS` defaults to localhost.
 - Settings refuse a `DATABASE_URL` that is not PostgreSQL. Do not weaken that to make something run on SQLite; `db.sqlite3` is in `.gitignore` for a reason.
 - **`.env` is never committed, and no secret is ever printed**, logged, pasted into a PR, put in a prompt, or copied into a skill or a memory file. The shared `DATABASE_URL` is a credential for the whole team's database. To show a variable is set, show its name.
@@ -57,7 +57,7 @@ Every teammate's Django points at the same hosted database. There is no private 
 
 - The historical baseball data lives in a DuckDB file, not in PostgreSQL. Application code opens it with `read_only=True`. DuckDB allows many readers or one writer per file, and a web process holding a write connection would lock everybody else out.
 - The file is **built by the importer and published as a snapshot** with a SHA-256 checksum. It lives under `data/local/`, which git ignores. Verify the checksum before using a snapshot. Never commit one.
-- Run acquisition and builds outside application requests. Owners publish validated candidates. Teammates activate a shared file with `python -m ingestion adopt ID --sha256 SHA256 --file PATH`. [Operator runbook](../../../documentation/ingestion/runbook.md)
+- **The importer is a separate command.** Acquisition and builds do not run at web startup, in a view, in a conversation handler or in a test that is not explicitly an importer test. Owners publish validated candidates. Teammates activate a shared file with `python -m ingestion adopt ID --sha256 SHA256 --file PATH`. [Operator runbook](../../../documentation/ingestion/runbook.md)
 - **Loading is repeatable.** Running the same date range twice leaves the same rows, not double.
 - **A question outside the loaded coverage is answered "that data is not loaded"**, with the coverage stated. It never triggers a download.
 - The application's PostgreSQL models and the DuckDB schema are separate things with separate change paths: migrations for one, a new published snapshot for the other.
@@ -71,6 +71,7 @@ These are the product's accuracy requirements turned into coding rules.
 - **Zero denominator returns "unavailable"**, a distinct value the caller must handle, not `0`, not `None` that prints as blank, not an exception.
 - **Date ranges are inclusive at both ends.** A reversed range is a validation error that names the date order.
 - **Filters compose.** Team, date, opponent, handedness, home or away and last-N-games all narrow the same query; adding one never silently drops another.
+- **"Last N games" means completed games**, selected first, then filtered inside. Say which in the calculation details.
 - Last-N selection uses the UTC cutoff and a dated observation of final status. A later final play can rule out a game. An earlier play alone leaves its status at the cutoff unresolved.
 - **Deterministic.** The same inputs on the same snapshot return the same output. No sampling without a seed, no dependence on wall-clock time inside a calculation.
 - **Label the kind of value.** Historical, live, predicted and simulated results carry their kind with them from the function that made them to the screen.
@@ -106,7 +107,7 @@ Conversations, analysis results, history and preferences belong to a user. Every
 
 ## Views and endpoints
 
-The authenticated JSON adapter at `/api/stats/<operation>/` uses sessions and CSRF protection. Invalid requests return HTTP 400. Missing data and worker timeouts have structured analysis and delivery states.
+The authenticated JSON adapter at `/api/stats/<operation>/` uses sessions and CSRF protection. Invalid requests return HTTP 400. Missing data and worker timeouts have structured analysis and delivery states. For this and any later endpoint: CSRF protection stays on for state-changing requests, login is required where the feature needs an account, and errors return an understandable message and never a stack trace or a made-up result. The health endpoint in the work plan returns without touching anything slow.
 
 ## When something fails after a pull
 

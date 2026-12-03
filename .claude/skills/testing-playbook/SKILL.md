@@ -7,7 +7,7 @@ description: "How to test a change to BatLab for real, not just by reading it: s
 
 Reading a diff is not testing it. This is the sequence that catches what reading misses, in the order that wastes the least time. All commands run from the repository root. Say what you ran and what it printed; never report a pass you did not see.
 
-The ingestion suite uses `uv run --locked python -m unittest discover` with temporary DuckDB files and local catalogs. Run `uv run --locked python manage.py check` for Django. Release verification compares membership, outcomes and tracking coverage to retained data and checked-in baselines. [Verification commands](../../../documentation/ingestion/runbook.md)
+The ingestion suite uses `uv run --locked python -m unittest discover` with temporary DuckDB files and local catalogs. Run `uv run --locked python manage.py check` for Django. Release verification compares membership, outcomes and tracking coverage to retained data and checked-in baselines. [Verification commands](../../../documentation/ingestion/runbook.md) Nothing runs in CI yet. Adding pytest, Playwright or any other test dependency is a dependency change and goes through `backend-lead`.
 
 ## 1. Static checks, a minute
 
@@ -55,7 +55,7 @@ uv run --locked python manage.py test <app>.tests     # one app
 uv run --locked python manage.py test <dotted.path.TestCase.test_name>
 ```
 
-Ingestion regressions live in `tests/` and exercise the public service and CLI. Cover verified results, invalid inputs, missing data and publication as applicable.
+Ingestion regressions live in `tests/` and exercise the public service and CLI. Cover verified results, invalid inputs, missing data and publication as applicable. A new behaviour gets a test beside it, including its refusal path (the wrong owner, the bad input, the missing data). For a focused probe, write a temporary test file, run it, then delete it and confirm `git status --short` is clean. Do not leave probes behind.
 
 External services are never called from a test. The LLM, the live-score provider and `pybaseballstats` are replaced with test doubles that return fixed responses, including a timeout and an error (MOD-05 and INT-03 are written this way).
 

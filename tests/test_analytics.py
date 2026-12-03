@@ -250,6 +250,19 @@ class Publication(unittest.TestCase):
         self.assertEqual(
             result["rows"][0]["cells"]["slg"]["observed"]["value"], 201 / 448
         )
+        # The fixture player has an AL stint and an NL stint. A one-league scope
+        # must say rows were left out and must not return a total as valid.
+        for league, other in (("AL", "NL"), ("NL", "AL")):
+            with self.subTest(scope=league):
+                scoped = self.service.query_stats(
+                    dict(individual, competition_scope=league, metrics=["hr"])
+                )
+                self.assertIn("stints_outside_scope", scoped["reasons"])
+                self.assertEqual(scoped["sample"]["count"], 1)
+                cell = scoped["rows"][0]["cells"]["hr"]
+                self.assertEqual(cell["status"], "incomplete")
+                self.assertIsNone(cell["value"])
+        self.assertNotIn("stints_outside_scope", result["reasons"])
         ranking = self.service.query_stats(
             dict(
                 individual,

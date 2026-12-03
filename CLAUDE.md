@@ -2,7 +2,7 @@
 
 A web application for asking baseball statistics questions in plain language and getting answers computed from real data, with the working shown. A five-person senior project, built in four phases. The Python package is `batlab`. The original specifications refer to BatLab as Baseball Analysis or Baseball AI Analyst.
 
-This checkout includes the historical ingestion pipeline, statistical query tools, evidence store and Django adapters. The conversation agent and product screens remain planned. [Ingestion guide](ingestion/README.md)
+This checkout includes the historical ingestion pipeline, statistical query tools, evidence store and Django adapters. The conversation agent and product screens remain planned. **Most of the product is still a design**: the specifications in `documentation/` describe what is to be built. Always say which one you are describing, the code or the design. [Ingestion guide](ingestion/README.md)
 
 ## Before anything else
 

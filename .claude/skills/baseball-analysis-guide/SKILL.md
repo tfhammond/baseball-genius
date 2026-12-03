@@ -26,8 +26,8 @@ Two stores, with separate jobs (Prototype T02, setup guides): **DuckDB** for the
 `pybaseballstats → database → statistical query tools` (teammate setup guide).
 
 1. The owner acquires source files and builds a DuckDB snapshot from pinned receipts. Savant acquisition uses the locked pybaseballstats release.
-2. Django and the CLI query the active snapshot. Acquiring data and publishing a release are separate commands.
-3. A teammate can activate a shared file using its snapshot ID and SHA-256. [Operator runbook](../../../documentation/ingestion/runbook.md)
+2. Django and the CLI query the active snapshot. Acquiring data and publishing a release are separate commands. **The importer never runs inside the web app**: not at startup, not in a view, not in a conversation handler.
+3. A teammate can activate a shared file using its snapshot ID and SHA-256. [Operator runbook](../../../documentation/ingestion/runbook.md) **Coverage is finite and known.** A question outside the loaded coverage is answered with the missing data named. A question never triggers a load.
 4. Use the membership state, individual metric cells and provenance when explaining an answer. A verified anchor and an incomplete comparison can share a result. A synthetic or mixed snapshot carries that label in both the result and its saved evidence.
 
 ## What happens to one question
@@ -98,10 +98,10 @@ Use case 22 and activity diagram 5 add what every result must carry: the **data 
 
 ## Live game data
 
-MLB Stats API supplies game and daily-schedule receipts. Serving validates their identity and structure. It labels archived game feeds stale and returns last-known values with their observation timestamps.
+MLB Stats API supplies game and daily-schedule receipts. Serving validates their identity and structure. It labels archived game feeds stale and returns last-known values with their observation timestamps. Whatever displays them must not show stale values as current: the stale label and the observation time go on screen with the value, and a failed live request shows an unavailable state with a way to refresh instead of crashing (MOD-05).
 
 When the importer's own request to a provider fails, activity diagram 2 says to log the failure and keep the stored data that is already there. A failed refresh never empties or half-replaces the dataset.
 
 ## What is not decided in the documents
 
-The LLM provider, conversation integration, simulation models and frontend presentation remain open. Query `describe_capabilities` for the active snapshot’s methods and metrics.
+The LLM provider, conversation integration, simulation models and frontend presentation remain open. Query `describe_capabilities` for the active snapshot’s methods and metrics. Also open: which statistics and splits the product promises to support, and whether the front end talks to Django through JSON endpoints, server-rendered templates or both (the current JSON adapter is temporary). When a task depends on one of these, it is a question for the team, not something to assume.

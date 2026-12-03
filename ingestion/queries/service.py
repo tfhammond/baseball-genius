@@ -711,6 +711,14 @@ class Service:
         )
         dataset = "Teams" if team else "Pitching" if d == "pitching" else "Batting"
         issues = []
+        # A traded player has stints in both leagues. A one-league scope would
+        # otherwise return a partial total, or a zero, marked complete.
+        if db.execute(
+            f"""select 1 from {table} where {idcol}=? and yearID between ? and ?
+                and lgID not in (select unnest(?)) limit 1""",
+            [subject["id"], lo, hi, leagues],
+        ).fetchone():
+            issues.append("stints_outside_scope")
         if whole_lahman_release(db, dataset):
             groups = db.execute(
                 f"select count(distinct (yearID,lgID)) from {table} where lgID in (select unnest(?)) and yearID between ? and ?",
