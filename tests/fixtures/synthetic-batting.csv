@@ -1,0 +1,4 @@
+playerID,yearID,stint,teamID,lgID,AB,H,X2B,X3B,HR,BB,HBP,SF
+sample,2000,1,A,NL,1,1,0,0,1,0,0,0
+sample,2000,2,B,NL,3,0,0,0,0,0,0,0
+walk,2000,1,A,NL,0,0,0,0,0,1,0,0

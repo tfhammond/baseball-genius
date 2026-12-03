@@ -1,5 +1,5 @@
 [project]
-name = "small-ball"
+name = "BatLab"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
@@ -11,8 +11,5 @@ dependencies = [
 
 [dependency-groups]
 ingest = [
-    "pybaseballstats",
+    "pybaseballstats==0.6.5",
 ]
-
-[tool.uv.sources]
-pybaseballstats = { git = "https://github.com/nico671/pybaseballstats.git", rev = "4ae8b00d90a50ac933fb0b6f74b9938e1503e77d" }
