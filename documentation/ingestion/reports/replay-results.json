@@ -1,0 +1,108 @@
+{
+  "active_preserved": true,
+  "original": {
+    "core.games": [
+      [
+        "CHN202503180",
+        1
+      ],
+      [
+        "CHN202503190",
+        1
+      ]
+    ],
+    "events.plays": [
+      [
+        "CHN202503180",
+        75
+      ],
+      [
+        "CHN202503190",
+        83
+      ]
+    ],
+    "stats.batting_game": [
+      [
+        "CHN202503180",
+        28
+      ],
+      [
+        "CHN202503190",
+        32
+      ]
+    ],
+    "stats.fielding_stints": [
+      [
+        "CHN202503180",
+        25
+      ],
+      [
+        "CHN202503190",
+        28
+      ]
+    ],
+    "stats.pitching_game": [
+      [
+        "CHN202503180",
+        9
+      ],
+      [
+        "CHN202503190",
+        12
+      ]
+    ],
+    "stats.team_game": [
+      [
+        "CHN202503180",
+        2
+      ],
+      [
+        "CHN202503190",
+        2
+      ]
+    ]
+  },
+  "real_release": "3d1e0e81d5913a635ae7a80366b811b777b832b488274124b4e38e04dd892753",
+  "rejected": "unregistered or damaged candidate",
+  "replacement": {
+    "core.games": [
+      [
+        "CHN202503180",
+        1
+      ]
+    ],
+    "events.plays": [
+      [
+        "CHN202503180",
+        75
+      ]
+    ],
+    "stats.batting_game": [
+      [
+        "CHN202503180",
+        28
+      ]
+    ],
+    "stats.fielding_stints": [
+      [
+        "CHN202503180",
+        25
+      ]
+    ],
+    "stats.pitching_game": [
+      [
+        "CHN202503180",
+        9
+      ]
+    ],
+    "stats.team_game": [
+      [
+        "CHN202503180",
+        2
+      ]
+    ]
+  },
+  "replayed": true,
+  "rollback": true,
+  "simulated_removal": "CHN202503190"
+}

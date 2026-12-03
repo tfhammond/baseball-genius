@@ -1,11 +1,11 @@
 ---
 name: baseball-analysis-guide
-description: "How Baseball Analysis is meant to turn a question into an answer, end to end: the data flow from pybaseballstats through the importer into DuckDB, the statistical query tools, the AI agent that plans and calls them, the calculation and validation step, the response with its table, chart and calculation details, follow-up context, and what happens when data is missing. Also the planned classes (ChatController, AIAnalysisAgent, the player and team query strategies, SimulationService), the entity model, simulations and predictions, live game data, the accuracy rules, and the Test Specification's cases. Use when planning, building, testing or reviewing anything in the question-to-answer path, when asked how a statistic, filter, comparison, follow-up or simulation should behave, what the agent may and may not do, what should happen on missing data or a zero denominator, or which test case covers a behaviour. Not for what a user sees on a screen (see baseball-overview) and not for coding rules (see backend-conventions)."
+description: "How BatLab is meant to turn a question into an answer, end to end: the data flow from pybaseballstats through the importer into DuckDB, the statistical query tools, the AI agent that plans and calls them, the calculation and validation step, the response with its table, chart and calculation details, follow-up context, and what happens when data is missing. Also the planned classes (ChatController, AIAnalysisAgent, the player and team query strategies, SimulationService), the entity model, simulations and predictions, live game data, the accuracy rules, and the Test Specification's cases. Use when planning, building, testing or reviewing anything in the question-to-answer path, when asked how a statistic, filter, comparison, follow-up or simulation should behave, what the agent may and may not do, what should happen on missing data or a zero denominator, or which test case covers a behaviour. Not for what a user sees on a screen (see baseball-overview) and not for coding rules (see backend-conventions)."
 ---
 
 # From a question to an answer
 
-This skill is knowledge. Facts were read on 2026-12-02 from the Design Specification, the Prototype's technical boards (T01 to T04), the Requirements Specification, the Test Specification and the two setup guides in `documentation/`. It describes the design. **None of the pipeline exists in code yet**; the first piece is in the initial work plan (see `baseball-project`). The full test case list is in `references/test-cases.md`. The class diagram, the entity-relationship diagram, the activity diagrams and the site map are transcribed in `references/design-reference.md`, with the places the design needs a decision before it can be built.
+The specifications describe the conversation design. The implemented statistical service, evidence contract and reproducible examples are in the [ingestion guide](../../../ingestion/README.md). See `references/design-reference.md` for the planned conversation components.
 
 ## The five parts
 
@@ -25,10 +25,10 @@ Two stores, with separate jobs (Prototype T02, setup guides): **DuckDB** for the
 
 `pybaseballstats → database → statistical query tools` (teammate setup guide).
 
-1. **Before any question is asked**, baseball data from external sources is "validated, normalized, and stored for later retrieval" (T02). The importer is a separate command that uses `pybaseballstats` and writes to the historical statistics database. The first work plan item loads one short date range of Statcast pitch-by-pitch data into DuckDB and builds player, team, game and pitch tables.
-2. **The importer never runs inside the web app.** "Keep the importer out of web app startup and conversation handlers." (owner setup guide)
-3. **The dataset travels as a snapshot.** A DuckDB file with a SHA-256 checksum, placed under `data/local/`, opened read-only. The app's tools "query the prepared data". A new snapshot is published when the historical dataset changes.
-4. **Coverage is finite and known.** "If a question falls outside the loaded coverage, report the missing data in the conversation and handle any dataset refresh through the importer." A question never triggers a load.
+1. The owner acquires source files and builds a DuckDB snapshot from pinned receipts. Savant acquisition uses the locked pybaseballstats release.
+2. Django and the CLI query the active snapshot. Acquiring data and publishing a release are separate commands. **The importer never runs inside the web app**: not at startup, not in a view, not in a conversation handler.
+3. A teammate can activate a shared file using its snapshot ID and SHA-256. [Operator runbook](../../../documentation/ingestion/runbook.md) **Coverage is finite and known.** A question outside the loaded coverage is answered with the missing data named. A question never triggers a load.
+4. Use the membership state, individual metric cells and provenance when explaining an answer. A verified anchor and an incomplete comparison can share a result. A synthetic or mixed snapshot carries that label in both the result and its saved evidence.
 
 ## What happens to one question
 
@@ -98,10 +98,10 @@ Use case 22 and activity diagram 5 add what every result must carry: the **data 
 
 ## Live game data
 
-Score, inning, status and available statistics come from an external provider at request time. The system "indicates when information is unavailable or may be outdated". A failed live request shows an unavailable state with a way to refresh; it does not show stale values as current and does not crash (MOD-05). No provider has been chosen.
+MLB Stats API supplies game and daily-schedule receipts. Serving validates their identity and structure. It labels archived game feeds stale and returns last-known values with their observation timestamps. Whatever displays them must not show stale values as current: the stale label and the observation time go on screen with the value, and a failed live request shows an unavailable state with a way to refresh instead of crashing (MOD-05).
 
 When the importer's own request to a provider fails, activity diagram 2 says to log the failure and keep the stored data that is already there. A failed refresh never empties or half-replaces the dataset.
 
 ## What is not decided in the documents
 
-The LLM provider and model; the tool-calling interface; the live-score provider; the simulation model; which batting and pitching statistics are "supported"; how many seasons the dataset covers; whether the front end talks to Django through JSON endpoints, server-rendered templates or both. When a task depends on one of these, it is a question for the team, not something to assume.
+The LLM provider, conversation integration, simulation models and frontend presentation remain open. Query `describe_capabilities` for the active snapshot’s methods and metrics. Also open: which statistics and splits the product promises to support, and whether the front end talks to Django through JSON endpoints, server-rendered templates or both (the current JSON adapter is temporary). When a task depends on one of these, it is a question for the team, not something to assume.

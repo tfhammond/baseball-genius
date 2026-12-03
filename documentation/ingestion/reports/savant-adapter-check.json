@@ -1,0 +1,21 @@
+{
+  "identical": true,
+  "package_receipt": {
+    "acquisition_method": "pybaseballstats",
+    "adapter": 1,
+    "bytes": 3037853,
+    "file": "raw/bc7c0adf2a48859b408b71fd1de39bd12ca182b0a76ff461e0a39d6768dd142a.csv",
+    "format": "csv",
+    "key": "savant-2025-09-28",
+    "package_source": "PyPI",
+    "package_version": "0.6.5",
+    "provider": "Baseball Savant",
+    "release_id": "bc7c0adf2a48859b408b71fd1de39bd12ca182b0a76ff461e0a39d6768dd142a",
+    "requested_scope": "2025-09-28",
+    "retrieved": "2026-12-02T01:41:29.221854+00:00",
+    "sha256": "bc7c0adf2a48859b408b71fd1de39bd12ca182b0a76ff461e0a39d6768dd142a",
+    "status": "rows_downloaded",
+    "url": "https://baseballsavant.mlb.com/statcast_search/csv?all=true&type=details&player_type=pitcher&game_date_gt=2025-09-28&game_date_lt=2025-09-28"
+  },
+  "previous_sha256": "bc7c0adf2a48859b408b71fd1de39bd12ca182b0a76ff461e0a39d6768dd142a"
+}

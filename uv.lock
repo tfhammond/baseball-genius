@@ -185,6 +185,33 @@ wheels = [
 ]
 
 [[package]]
+name = "batlab"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "django" },
+    { name = "django-environ" },
+    { name = "duckdb" },
+    { name = "psycopg", extra = ["binary"] },
+]
+
+[package.dev-dependencies]
+ingest = [
+    { name = "pybaseballstats" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "django", specifier = ">=5.2,<5.3" },
+    { name = "django-environ", specifier = ">=0.12,<1" },
+    { name = "duckdb", specifier = ">=1,<2" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
+]
+
+[package.metadata.requires-dev]
+ingest = [{ name = "pybaseballstats", specifier = "==0.6.5" }]
+
+[[package]]
 name = "beautifulsoup4"
 version = "4.15.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1102,8 +1129,8 @@ wheels = [
 
 [[package]]
 name = "pybaseballstats"
-version = "0.6.4"
-source = { git = "https://github.com/nico671/pybaseballstats.git?rev=4ae8b00d90a50ac933fb0b6f74b9938e1503e77d#4ae8b00d90a50ac933fb0b6f74b9938e1503e77d" }
+version = "0.6.5"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "bs4" },
@@ -1114,6 +1141,10 @@ dependencies = [
     { name = "polars" },
     { name = "requests" },
     { name = "rich" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/64/75/a9543e768fe1eeca70e4ed403dd1c4aedcb5919b42639515bd79309a3415/pybaseballstats-0.6.5.tar.gz", hash = "sha256:5b40f10392cfa96828f29e8071936f0942631f77270f6e2c993ad3a2b41f0506", size = 62882, upload-time = "2026-11-13T23:05:16.585Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0b/4c/fe03e1bd3dbbf09fa7afe15e20967b20015051eeb4463035b95803806a00/pybaseballstats-0.6.5-py3-none-any.whl", hash = "sha256:87f979592562e55b18e5c06d1e8183db1c099648ed6e304149c0a63e0b65d70e", size = 83558, upload-time = "2026-11-13T23:05:15.372Z" },
 ]
 
 [[package]]
@@ -1161,33 +1192,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/c0/8f/0722ca900cc807c13
 wheels = [
     { url = "https://files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl", hash = "sha256:33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb", size = 310654, upload-time = "2026-04-12T08:24:02.83Z" },
 ]
-
-[[package]]
-name = "small-ball"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "django" },
-    { name = "django-environ" },
-    { name = "duckdb" },
-    { name = "psycopg", extra = ["binary"] },
-]
-
-[package.dev-dependencies]
-ingest = [
-    { name = "pybaseballstats" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "django", specifier = ">=5.2,<5.3" },
-    { name = "django-environ", specifier = ">=0.12,<1" },
-    { name = "duckdb", specifier = ">=1,<2" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
-]
-
-[package.metadata.requires-dev]
-ingest = [{ name = "pybaseballstats", git = "https://github.com/nico671/pybaseballstats.git?rev=4ae8b00d90a50ac933fb0b6f74b9938e1503e77d" }]
 
 [[package]]
 name = "soupsieve"

@@ -1,0 +1,1 @@
+{"contract_version":"1","domain":"team","metrics":["games","wins","losses","runs_for","runs_against"],"subjects":[{"type":"team","id":"BS1"}],"competition_scope":"NA","window":{"type":"season_range","start":1871,"end":1871}}

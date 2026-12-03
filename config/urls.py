@@ -16,7 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from ingestion.queries.http import dispatch
 
 urlpatterns = [
+    path("api/stats/<str:operation>/", dispatch),
     path('admin/', admin.site.urls),
 ]

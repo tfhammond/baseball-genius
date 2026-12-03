@@ -1,4 +1,4 @@
-# Baseball Genius setup for teammates
+# BatLab setup for teammates
 
 **CECS 491A · Setup and Initial Programming Assignment**
 
@@ -67,8 +67,8 @@ Steps 2–4 use the same commands in PowerShell, macOS Terminal, and WSL, with a
 ## 2. Clone and install the locked Python environment
 
 ```bash
-git clone --branch main https://github.com/tfhammond/baseball-genius.git
-cd baseball-genius
+git clone --branch main https://github.com/tfhammond/baseball-genius.git BatLab
+cd BatLab
 git log -1 --oneline
 ```
 
@@ -165,13 +165,16 @@ uv run --locked --group ingest python -c "from pybaseballstats.statcast import p
 
 Expect `True`. If your chosen source function requires Playwright, run `uv run --locked --group ingest playwright install chromium`. On Ubuntu, use `uv run --locked --group ingest playwright install --with-deps chromium` if system libraries are missing.
 
-Once the team implements the importer, document its exact command, source/date range, and output filename. Publish a small DuckDB seed snapshot with its SHA-256 checksum. Teammates put the snapshot under `data/local/`, verify the checksum, and run this command after substituting the published filename.
+### Activate the team snapshot
+
+Get the DuckDB file, snapshot ID and SHA-256 from the data owner. Substitute those values in this command to verify the file and activate it for both the CLI and Django.
 
 ```bash
-uv run --locked python -c "import duckdb; db = duckdb.connect('data/local/baseball.duckdb', read_only=True); print(db.sql('SHOW TABLES').fetchall())"
+uv run --locked python -m ingestion adopt SNAPSHOT_ID --sha256 SHA256 --file PATH_TO_DUCKDB
+uv run --locked python -m ingestion query documentation/ingestion/examples/stints.json
 ```
 
-Compare the table list with the data owner's documented schema. The app's statistical tools query the prepared data. Use PostgreSQL migrations for the app tables and publish a new DuckDB snapshot when the historical dataset changes.
+Set `INGESTION_DATA` in the repository’s `.env` to choose the storage directory. Relative paths start at the repository root. Owners can also rebuild from a manifest. [Operator runbook](ingestion/runbook.md)
 
 ## Common setup failures
 
@@ -187,4 +190,4 @@ Compare the table list with the data owner's documented schema. The app's statis
 ## References
 
 - Project sources supplied by the team. *Setup and Initial Programming Assignment*, Submission 1. *Baseball Analysis Developer Guide*, Setting Up Project Tools. *Requirements Specification*, Compatibility. *Baseball Analysis Prototype*, application stack and technical flow.
-- Installation and configuration references. [Microsoft WSL](https://learn.microsoft.com/en-us/windows/wsl/install), [VS Code Python](https://code.visualstudio.com/docs/languages/python), [uv installation](https://docs.astral.sh/uv/getting-started/installation/), [uv platform support](https://docs.astral.sh/uv/reference/policies/platforms/), [uv lock and sync](https://docs.astral.sh/uv/concepts/projects/sync/), [Django PostgreSQL support](https://docs.djangoproject.com/en/5.2/ref/databases/#postgresql-notes), [django-environ](https://django-environ.readthedocs.io/en/latest/quickstart.html), [Neon with Django](https://neon.com/docs/guides/django), [DuckDB concurrency](https://duckdb.org/docs/current/connect/concurrency), [pybaseballstats README](https://github.com/nico671/pybaseballstats/blob/4ae8b00d90a50ac933fb0b6f74b9938e1503e77d/README.md), and [Node.js releases](https://nodejs.org/en/about/previous-releases).
+- Installation and configuration references. [Microsoft WSL](https://learn.microsoft.com/en-us/windows/wsl/install), [VS Code Python](https://code.visualstudio.com/docs/languages/python), [uv installation](https://docs.astral.sh/uv/getting-started/installation/), [uv platform support](https://docs.astral.sh/uv/reference/policies/platforms/), [uv lock and sync](https://docs.astral.sh/uv/concepts/projects/sync/), [Django PostgreSQL support](https://docs.djangoproject.com/en/5.2/ref/databases/#postgresql-notes), [django-environ](https://django-environ.readthedocs.io/en/latest/quickstart.html), [Neon with Django](https://neon.com/docs/guides/django), [DuckDB concurrency](https://duckdb.org/docs/current/connect/concurrency), [pybaseballstats 0.6.5](https://pypi.org/project/pybaseballstats/0.6.5/), and [Node.js releases](https://nodejs.org/en/about/previous-releases).

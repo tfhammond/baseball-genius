@@ -1,6 +1,6 @@
 ---
 name: sync-docs
-description: "The documentation intake for Baseball Analysis: how a file dropped into `documentation/` becomes knowledge the agent team has. Finds which documents are new, changed or removed since the last sync, reads each one in full, works out which skills and agent files it affects, updates them, records the document in the manifest, and reports what changed. Use whenever somebody says they added, replaced or updated a document, spec, guide, plan, rubric, meeting notes or spreadsheet; says \"sync the docs\", \"read the new documentation\", \"update the agents\", \"update the team from the docs\" or \"/sync-docs\"; asks whether the agents know about a document; or when an agent's answer disagrees with a document in the folder."
+description: "The documentation intake for BatLab: how a file dropped into `documentation/` becomes knowledge the agent team has. Finds which documents are new, changed or removed since the last sync, reads each one in full, works out which skills and agent files it affects, updates them, records the document in the manifest, and reports what changed. Use whenever somebody says they added, replaced or updated a document, spec, guide, plan, rubric, meeting notes or spreadsheet; says \"sync the docs\", \"read the new documentation\", \"update the agents\", \"update the team from the docs\" or \"/sync-docs\"; asks whether the agents know about a document; or when an agent's answer disagrees with a document in the folder."
 ---
 
 # Syncing documentation into the agent team

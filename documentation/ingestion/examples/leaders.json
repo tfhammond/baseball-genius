@@ -1,0 +1,1 @@
+{"contract_version":"1","domain":"batting","metrics":["slg","ab"],"subjects":[{"type":"league","id":"NL"}],"competition_scope":"NL","window":{"type":"season_range","start":2025,"end":2025},"group_by":["player"],"qualification":{"metric":"ab","minimum":400},"sort":{"metric":"slg","direction":"desc"},"limit":10}

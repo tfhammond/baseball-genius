@@ -1,0 +1,324 @@
+{
+  "day": "2016-09-25",
+  "sides": [
+    {
+      "game_pk": "449186",
+      "gid": "BAL201609250",
+      "mean_velocity": 86.32857142857142,
+      "observed": 7,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "ARI",
+      "value": 7,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449186",
+      "gid": "BAL201609250",
+      "mean_velocity": 82.49090909090908,
+      "observed": 11,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "BAL",
+      "value": 11,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449198",
+      "gid": "CHN201609250",
+      "mean_velocity": 87.275,
+      "observed": 4,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "CHN",
+      "value": 4,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449198",
+      "gid": "CHN201609250",
+      "mean_velocity": 86.43333333333334,
+      "observed": 3,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "SLN",
+      "value": 3,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449189",
+      "gid": "CLE201609250",
+      "mean_velocity": 85.65,
+      "observed": 2,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "CHA",
+      "value": 2,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449189",
+      "gid": "CLE201609250",
+      "mean_velocity": 88.13636363636364,
+      "observed": 33,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "CLE",
+      "value": 33,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449192",
+      "gid": "DET201609250",
+      "mean_velocity": null,
+      "observed": 4,
+      "reasons": [
+        "incomplete_tracking_scope",
+        "unknown_pitch_membership"
+      ],
+      "status": "unavailable",
+      "teamID": "DET",
+      "value": null,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449192",
+      "gid": "DET201609250",
+      "mean_velocity": 86.18214285714285,
+      "observed": 28,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "KCA",
+      "value": 28,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449193",
+      "gid": "HOU201609250",
+      "mean_velocity": 83.166,
+      "observed": 50,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "LAA",
+      "value": 50,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449193",
+      "gid": "HOU201609250",
+      "mean_velocity": 81.964,
+      "observed": 25,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "HOU",
+      "value": 25,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449191",
+      "gid": "LAN201609250",
+      "mean_velocity": 87.04166666666667,
+      "observed": 12,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "COL",
+      "value": 12,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449191",
+      "gid": "LAN201609250",
+      "mean_velocity": null,
+      "observed": 7,
+      "reasons": [
+        "incomplete_tracking_scope",
+        "unknown_pitch_membership"
+      ],
+      "status": "unavailable",
+      "teamID": "LAN",
+      "value": null,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449190",
+      "gid": "MIL201609250",
+      "mean_velocity": 85.9090909090909,
+      "observed": 44,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "CIN",
+      "value": 44,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449190",
+      "gid": "MIL201609250",
+      "mean_velocity": 84.88888888888889,
+      "observed": 45,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "MIL",
+      "value": 45,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449197",
+      "gid": "MIN201609250",
+      "mean_velocity": 83.25185185185185,
+      "observed": 27,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "MIN",
+      "value": 27,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449197",
+      "gid": "MIN201609250",
+      "mean_velocity": 85.14545454545454,
+      "observed": 11,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "SEA",
+      "value": 11,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449195",
+      "gid": "NYN201609250",
+      "mean_velocity": 84.50714285714285,
+      "observed": 28,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "NYN",
+      "value": 28,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449195",
+      "gid": "NYN201609250",
+      "mean_velocity": 88.925,
+      "observed": 12,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "PHI",
+      "value": 12,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449199",
+      "gid": "OAK201609250",
+      "mean_velocity": 83.8967741935484,
+      "observed": 31,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "OAK",
+      "value": 31,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449199",
+      "gid": "OAK201609250",
+      "mean_velocity": 86.98461538461538,
+      "observed": 13,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "TEX",
+      "value": 13,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449200",
+      "gid": "PIT201609250",
+      "mean_velocity": 85.16,
+      "observed": 35,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "PIT",
+      "value": 35,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449200",
+      "gid": "PIT201609250",
+      "mean_velocity": 83.79230769230769,
+      "observed": 26,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "WAS",
+      "value": 26,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449196",
+      "gid": "SDN201609250",
+      "mean_velocity": null,
+      "observed": 46,
+      "reasons": [
+        "incomplete_tracking_scope",
+        "unknown_pitch_membership"
+      ],
+      "status": "unavailable",
+      "teamID": "SDN",
+      "value": null,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449196",
+      "gid": "SDN201609250",
+      "mean_velocity": 87.98333333333333,
+      "observed": 12,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "SFN",
+      "value": 12,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449188",
+      "gid": "TBA201609250",
+      "mean_velocity": 82.65714285714286,
+      "observed": 35,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "BOS",
+      "value": 35,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449188",
+      "gid": "TBA201609250",
+      "mean_velocity": 87.56521739130434,
+      "observed": 23,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "TBA",
+      "value": 23,
+      "vishome": "h"
+    },
+    {
+      "game_pk": "449194",
+      "gid": "TOR201609250",
+      "mean_velocity": 87.62,
+      "observed": 5,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "NYA",
+      "value": 5,
+      "vishome": "v"
+    },
+    {
+      "game_pk": "449194",
+      "gid": "TOR201609250",
+      "mean_velocity": 85.1846153846154,
+      "observed": 52,
+      "reasons": [],
+      "status": "complete",
+      "teamID": "TOR",
+      "value": 52,
+      "vishome": "h"
+    }
+  ],
+  "snapshot": "c02c7ff7f0304793bccd28e3268dd8e1",
+  "source_sha": "ef61cffc6347b6290d84f50630ca6d4c3048e9c67c14938a3f1f7bf33498881a"
+}

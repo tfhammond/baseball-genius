@@ -1,0 +1,10 @@
+{
+  "contract_version": "1",
+  "domain": "batting",
+  "metrics": ["slg","tb","ab"],
+  "subjects": [{"type":"team","id":"LAN"}],
+  "competition_scope": "AL+NL",
+  "window": {"type":"last_n_team_games","season":2025,"n":20,"as_of":"2025-09-30","cutoff_mode":"completed_games_by_end_of_date"},
+  "event_filters": {"pitcher_hand":"L"},
+  "benchmark": {"league_id":"NL","exclude_subject":true,"window_mode":"anchor_subject_same_dates"}
+}

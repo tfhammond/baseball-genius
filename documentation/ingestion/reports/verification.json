@@ -1,0 +1,2137 @@
+{
+  "benchmark_team_games": 277,
+  "checked_box_components": {
+    "b_ab": 163664,
+    "b_d": 7745,
+    "b_h": 40138,
+    "b_hr": 5650,
+    "b_pa": 182926,
+    "b_r": 21614,
+    "b_t": 628,
+    "p_er": 19869,
+    "p_ipouts": 129225
+  },
+  "checked_team_lines": 4860,
+  "cleveland_terminal_slider": {
+    "ab": {
+      "components": {
+        "ab": 5
+      },
+      "denominators": [],
+      "missing": {
+        "ab": 0
+      },
+      "status": "valid",
+      "unit": "count",
+      "value": 5
+    },
+    "slg": {
+      "components": {
+        "ab": 5,
+        "doubles": 0,
+        "h": 1,
+        "hr": 0,
+        "triples": 0
+      },
+      "denominators": [
+        5
+      ],
+      "missing": {
+        "ab": 0,
+        "doubles": 0,
+        "h": 0,
+        "hr": 0,
+        "triples": 0
+      },
+      "status": "valid",
+      "unit": "ratio",
+      "value": 0.2
+    },
+    "tb": {
+      "components": {
+        "doubles": 0,
+        "h": 1,
+        "hr": 0,
+        "triples": 0
+      },
+      "denominators": [],
+      "missing": {
+        "doubles": 0,
+        "h": 0,
+        "hr": 0,
+        "triples": 0
+      },
+      "status": "valid",
+      "unit": "count",
+      "value": 1
+    }
+  },
+  "current_schedule": {
+    "data_kind": "live",
+    "date": "2026-12-01",
+    "games": [],
+    "retrieved": "2026-12-02T01:18:36.525485+00:00",
+    "status": "stale"
+  },
+  "designated_sides": {
+    "columns": [
+      "team",
+      "source_vishome",
+      "vishome"
+    ],
+    "game_pk": "630916",
+    "rows": [
+      [
+        "TOR",
+        "v",
+        "h"
+      ],
+      [
+        "WAS",
+        "h",
+        "v"
+      ]
+    ]
+  },
+  "finality_gaps_at_requested_cutoff": [
+    776241,
+    776337,
+    776401,
+    776429
+  ],
+  "game_ids": [
+    "SEA202509280",
+    "SEA202509270",
+    "SEA202509260",
+    "ARI202509250",
+    "ARI202509240",
+    "ARI202509230",
+    "LAN202509210",
+    "LAN202509200",
+    "LAN202509190",
+    "LAN202509180",
+    "LAN202509170",
+    "LAN202509160",
+    "LAN202509150",
+    "SFN202509140",
+    "SFN202509130",
+    "SFN202509120",
+    "LAN202509100",
+    "LAN202509090",
+    "LAN202509080",
+    "BAL202509070"
+  ],
+  "hicks_pitching": {
+    "earned_runs": 5,
+    "outs": 15
+  },
+  "historical": {
+    "analysis": "complete",
+    "membership": [
+      {
+        "batch": "lahman-Teams",
+        "lgID": "NA",
+        "teamID": "BS1",
+        "yearID": 1871
+      }
+    ],
+    "method": "stats.team_season_totals",
+    "reasons": [],
+    "rows": [
+      {
+        "cells": {
+          "games": {
+            "components": {
+              "games": 31
+            },
+            "denominators": [],
+            "missing": {
+              "games": 0
+            },
+            "status": "valid",
+            "unit": "count",
+            "value": 31
+          },
+          "losses": {
+            "components": {
+              "losses": 10
+            },
+            "denominators": [],
+            "missing": {
+              "losses": 0
+            },
+            "status": "valid",
+            "unit": "count",
+            "value": 10
+          },
+          "runs_against": {
+            "components": {
+              "runs_against": 303
+            },
+            "denominators": [],
+            "missing": {
+              "runs_against": 0
+            },
+            "status": "valid",
+            "unit": "count",
+            "value": 303
+          },
+          "runs_for": {
+            "components": {
+              "runs_for": 401
+            },
+            "denominators": [],
+            "missing": {
+              "runs_for": 0
+            },
+            "status": "valid",
+            "unit": "count",
+            "value": 401
+          },
+          "wins": {
+            "components": {
+              "wins": 20
+            },
+            "denominators": [],
+            "missing": {
+              "wins": 0
+            },
+            "status": "valid",
+            "unit": "count",
+            "value": 20
+          }
+        },
+        "subject": {
+          "id": "BS1",
+          "type": "team"
+        }
+      }
+    ],
+    "sample": {
+      "count": 1,
+      "digest": "35654b5b62ab11390b342c1484d599547ed97d14d338bbbe81622e10b065e7c4",
+      "grain": "stats.team_season_totals",
+      "key_fields": [
+        "yearID",
+        "lgID",
+        "teamID"
+      ],
+      "requested_count": null,
+      "sample_ref": "4f0fec999a7742aea3dea5a42a06addc",
+      "state": "known-nonempty"
+    }
+  },
+  "historical_variant": {
+    "columns": [
+      "stattype",
+      "H",
+      "AB"
+    ],
+    "key": [
+      "DET191004140",
+      "DET",
+      "craws101"
+    ],
+    "rows": [
+      [
+        "official",
+        4,
+        4
+      ],
+      [
+        "value",
+        4,
+        5
+      ]
+    ]
+  },
+  "home_benchmark": {
+    "day": "2025-09-21",
+    "game_pks": [
+      "776230",
+      "776231",
+      "776232",
+      "776234",
+      "776237",
+      "776239"
+    ],
+    "team_games": 6
+  },
+  "jeter_pitching_sample": "known-empty",
+  "left": {
+    "analysis": "partial",
+    "membership": [
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-28",
+        "final_by_utc": "2025-09-28 23:59:59",
+        "game_pk": "776139",
+        "gid": "SEA202509280",
+        "last_play_end_utc": "2025-09-28 21:54:23.956",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-27",
+        "final_by_utc": "2025-09-28 23:59:59",
+        "game_pk": "776150",
+        "gid": "SEA202509270",
+        "last_play_end_utc": "2025-09-28 04:18:50.205",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-26",
+        "final_by_utc": "2025-09-27 23:59:59",
+        "game_pk": "776168",
+        "gid": "SEA202509260",
+        "last_play_end_utc": "2025-09-27 04:31:21.08",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-25",
+        "final_by_utc": "2025-09-25 23:59:59",
+        "game_pk": "776185",
+        "gid": "ARI202509250",
+        "last_play_end_utc": "2025-09-25 22:14:41.028",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-24",
+        "final_by_utc": "2025-09-25 23:59:59",
+        "game_pk": "776193",
+        "gid": "ARI202509240",
+        "last_play_end_utc": "2025-09-25 05:02:19.634",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-23",
+        "final_by_utc": "2025-09-24 23:59:59",
+        "game_pk": "776213",
+        "gid": "ARI202509230",
+        "last_play_end_utc": "2025-09-24 04:20:23.178",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-21",
+        "final_by_utc": "2025-09-21 23:59:59",
+        "game_pk": "776227",
+        "gid": "LAN202509210",
+        "last_play_end_utc": "2025-09-21 22:37:12.924",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-20",
+        "final_by_utc": "2025-09-21 23:59:59",
+        "game_pk": "776233",
+        "gid": "LAN202509200",
+        "last_play_end_utc": "2025-09-21 04:09:29.255",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-19",
+        "final_by_utc": "2025-09-20 23:59:59",
+        "game_pk": "776256",
+        "gid": "LAN202509190",
+        "last_play_end_utc": "2025-09-20 04:57:27.348",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-18",
+        "final_by_utc": "2025-09-19 23:59:59",
+        "game_pk": "776271",
+        "gid": "LAN202509180",
+        "last_play_end_utc": "2025-09-19 04:49:28.626",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-17",
+        "final_by_utc": "2025-09-18 23:59:59",
+        "game_pk": "776280",
+        "gid": "LAN202509170",
+        "last_play_end_utc": "2025-09-18 04:29:38.95",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-16",
+        "final_by_utc": "2025-09-17 23:59:59",
+        "game_pk": "776297",
+        "gid": "LAN202509160",
+        "last_play_end_utc": "2025-09-17 04:55:43.629",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-15",
+        "final_by_utc": "2025-09-16 23:59:59",
+        "game_pk": "776311",
+        "gid": "LAN202509150",
+        "last_play_end_utc": "2025-09-16 05:06:22.193",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-14",
+        "final_by_utc": "2025-09-14 23:59:59",
+        "game_pk": "776325",
+        "gid": "SFN202509140",
+        "last_play_end_utc": "2025-09-14 23:14:58.493",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-13",
+        "final_by_utc": "2025-09-14 23:59:59",
+        "game_pk": "776328",
+        "gid": "SFN202509130",
+        "last_play_end_utc": "2025-09-14 04:20:27.109",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-12",
+        "final_by_utc": "2025-09-13 23:59:59",
+        "game_pk": "776350",
+        "gid": "SFN202509120",
+        "last_play_end_utc": "2025-09-13 04:54:09.708",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-10",
+        "final_by_utc": "2025-09-11 23:59:59",
+        "game_pk": "776380",
+        "gid": "LAN202509100",
+        "last_play_end_utc": "2025-09-11 04:53:59.175",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-09",
+        "final_by_utc": "2025-09-10 23:59:59",
+        "game_pk": "776389",
+        "gid": "LAN202509090",
+        "last_play_end_utc": "2025-09-10 04:22:58.161",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-08",
+        "final_by_utc": "2025-09-09 23:59:59",
+        "game_pk": "776408",
+        "gid": "LAN202509080",
+        "last_play_end_utc": "2025-09-09 04:38:50.9",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-07",
+        "final_by_utc": "2025-09-07 23:59:59",
+        "game_pk": "776427",
+        "gid": "BAL202509070",
+        "last_play_end_utc": "2025-09-07 20:29:07.678",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      }
+    ],
+    "method": "retrosheet_outcome",
+    "reasons": [
+      "unknown_completion"
+    ],
+    "rows": [
+      {
+        "cells": {
+          "ab": {
+            "components": {
+              "ab": 207
+            },
+            "denominators": [],
+            "missing": {
+              "ab": 0
+            },
+            "status": "valid",
+            "unit": "count",
+            "value": 207
+          },
+          "slg": {
+            "components": {
+              "ab": 207,
+              "doubles": 10,
+              "h": 54,
+              "hr": 10,
+              "triples": 0
+            },
+            "denominators": [
+              207
+            ],
+            "missing": {
+              "ab": 0,
+              "doubles": 0,
+              "h": 0,
+              "hr": 0,
+              "triples": 0
+            },
+            "status": "valid",
+            "unit": "ratio",
+            "value": 0.45410628019323673
+          },
+          "tb": {
+            "components": {
+              "doubles": 10,
+              "h": 54,
+              "hr": 10,
+              "triples": 0
+            },
+            "denominators": [],
+            "missing": {
+              "doubles": 0,
+              "h": 0,
+              "hr": 0,
+              "triples": 0
+            },
+            "status": "valid",
+            "unit": "count",
+            "value": 94
+          }
+        },
+        "subject": {
+          "id": "LAN",
+          "type": "team"
+        }
+      },
+      {
+        "cells": {
+          "ab": {
+            "components": {
+              "ab": null
+            },
+            "denominators": [],
+            "missing": {
+              "ab": null
+            },
+            "status": "incomplete",
+            "unit": "count",
+            "value": null
+          },
+          "slg": {
+            "components": {
+              "ab": null,
+              "doubles": null,
+              "h": null,
+              "hr": null,
+              "triples": null
+            },
+            "denominators": [],
+            "missing": {
+              "ab": null,
+              "doubles": null,
+              "h": null,
+              "hr": null,
+              "triples": null
+            },
+            "status": "incomplete",
+            "unit": "ratio",
+            "value": null
+          },
+          "tb": {
+            "components": {
+              "doubles": null,
+              "h": null,
+              "hr": null,
+              "triples": null
+            },
+            "denominators": [],
+            "missing": {
+              "doubles": null,
+              "h": null,
+              "hr": null,
+              "triples": null
+            },
+            "status": "incomplete",
+            "unit": "count",
+            "value": null
+          }
+        },
+        "subject": {
+          "id": "NL",
+          "type": "league"
+        }
+      }
+    ],
+    "sample": {
+      "count": 20,
+      "digest": "fcadb2e23b6540de79e288ac5588fe3ba112fdb9858c718e31ae94e1b618407c",
+      "grain": "team_game",
+      "key_fields": [
+        "gid",
+        "team"
+      ],
+      "requested_count": 20,
+      "sample_ref": "5f1f8eef27fc4c1cb16607156f5bab0f",
+      "state": "known-nonempty"
+    }
+  },
+  "live": {
+    "retrieved": "2026-12-02T00:54:40.211983+00:00",
+    "source_timestamp": "20250318_124835",
+    "status": {
+      "abstractGameCode": "F",
+      "abstractGameState": "Final",
+      "codedGameState": "F",
+      "detailedState": "Final",
+      "startTimeTBD": false,
+      "statusCode": "F"
+    },
+    "teams": {
+      "CHN": {
+        "er": 3,
+        "outs": 27,
+        "players": 29,
+        "runs": 1
+      },
+      "LAN": {
+        "er": 1,
+        "outs": 27,
+        "players": 29,
+        "runs": 4
+      }
+    }
+  },
+  "regular_games": 2430,
+  "research": {
+    "contains_pitch": {
+      "analysis": "complete",
+      "membership": [
+        {
+          "ab": 1,
+          "at_bat_number": 2,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 0,
+          "hbp": 0,
+          "hr": 0,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 0,
+          "team": "LAN",
+          "triples": 0
+        },
+        {
+          "ab": 1,
+          "at_bat_number": 10,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 0,
+          "hbp": 0,
+          "hr": 0,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 0,
+          "team": "LAN",
+          "triples": 0
+        },
+        {
+          "ab": 1,
+          "at_bat_number": 17,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 1,
+          "hbp": 0,
+          "hr": 0,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 0,
+          "team": "LAN",
+          "triples": 0
+        },
+        {
+          "ab": 1,
+          "at_bat_number": 18,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 0,
+          "hbp": 0,
+          "hr": 0,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 0,
+          "team": "LAN",
+          "triples": 0
+        },
+        {
+          "ab": 1,
+          "at_bat_number": 19,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 1,
+          "hbp": 0,
+          "hr": 1,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 0,
+          "team": "LAN",
+          "triples": 0
+        },
+        {
+          "ab": 1,
+          "at_bat_number": 20,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 1,
+          "hbp": 0,
+          "hr": 0,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 0,
+          "team": "LAN",
+          "triples": 0
+        },
+        {
+          "ab": 1,
+          "at_bat_number": 23,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 0,
+          "hbp": 0,
+          "hr": 0,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 0,
+          "team": "LAN",
+          "triples": 0
+        },
+        {
+          "ab": 1,
+          "at_bat_number": 49,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 0,
+          "hbp": 0,
+          "hr": 0,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 1,
+          "team": "LAN",
+          "triples": 0
+        },
+        {
+          "ab": 1,
+          "at_bat_number": 52,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 0,
+          "hbp": 0,
+          "hr": 0,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 0,
+          "team": "LAN",
+          "triples": 0
+        },
+        {
+          "ab": 1,
+          "at_bat_number": 60,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 0,
+          "hbp": 0,
+          "hr": 0,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 1,
+          "team": "LAN",
+          "triples": 0
+        },
+        {
+          "ab": 1,
+          "at_bat_number": 67,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 0,
+          "hbp": 0,
+          "hr": 0,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 0,
+          "team": "LAN",
+          "triples": 0
+        },
+        {
+          "ab": 1,
+          "at_bat_number": 68,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 0,
+          "hbp": 0,
+          "hr": 0,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 1,
+          "team": "LAN",
+          "triples": 0
+        }
+      ],
+      "method": "contains_pitch",
+      "reasons": [],
+      "rows": [
+        {
+          "cells": {
+            "ab": {
+              "components": {
+                "ab": 12
+              },
+              "denominators": [],
+              "missing": {
+                "ab": 0
+              },
+              "status": "valid",
+              "unit": "count",
+              "value": 12
+            },
+            "slg": {
+              "components": {
+                "ab": 12,
+                "doubles": 0,
+                "h": 3,
+                "hr": 1,
+                "triples": 0
+              },
+              "denominators": [
+                12
+              ],
+              "missing": {
+                "ab": 0,
+                "doubles": 0,
+                "h": 0,
+                "hr": 0,
+                "triples": 0
+              },
+              "status": "valid",
+              "unit": "ratio",
+              "value": 0.5
+            },
+            "tb": {
+              "components": {
+                "doubles": 0,
+                "h": 3,
+                "hr": 1,
+                "triples": 0
+              },
+              "denominators": [],
+              "missing": {
+                "doubles": 0,
+                "h": 0,
+                "hr": 0,
+                "triples": 0
+              },
+              "status": "valid",
+              "unit": "count",
+              "value": 6
+            }
+          }
+        }
+      ],
+      "sample": {
+        "count": 12,
+        "digest": "9ff2eef863facaa8434526b0cb0ac0d2f456a86f80750f42850840568dd4b94c",
+        "grain": "plate_appearance",
+        "key_fields": [
+          "game_pk",
+          "at_bat_number"
+        ],
+        "requested_count": null,
+        "sample_ref": "946fa81a93c3461d96ee70ff4792a6bd",
+        "state": "known-nonempty"
+      }
+    },
+    "ends_with_pitch": {
+      "analysis": "complete",
+      "membership": [
+        {
+          "ab": 1,
+          "at_bat_number": 10,
+          "batch": "savant-2025-09-28",
+          "bb": 0,
+          "doubles": 0,
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "h": 0,
+          "hbp": 0,
+          "hr": 0,
+          "member": true,
+          "pa": 1,
+          "sf": 0,
+          "sh": 0,
+          "so": 0,
+          "team": "LAN",
+          "triples": 0
+        }
+      ],
+      "method": "ends_with_pitch",
+      "reasons": [],
+      "rows": [
+        {
+          "cells": {
+            "ab": {
+              "components": {
+                "ab": 1
+              },
+              "denominators": [],
+              "missing": {
+                "ab": 0
+              },
+              "status": "valid",
+              "unit": "count",
+              "value": 1
+            },
+            "slg": {
+              "components": {
+                "ab": 1,
+                "doubles": 0,
+                "h": 0,
+                "hr": 0,
+                "triples": 0
+              },
+              "denominators": [
+                1
+              ],
+              "missing": {
+                "ab": 0,
+                "doubles": 0,
+                "h": 0,
+                "hr": 0,
+                "triples": 0
+              },
+              "status": "valid",
+              "unit": "ratio",
+              "value": 0.0
+            },
+            "tb": {
+              "components": {
+                "doubles": 0,
+                "h": 0,
+                "hr": 0,
+                "triples": 0
+              },
+              "denominators": [],
+              "missing": {
+                "doubles": 0,
+                "h": 0,
+                "hr": 0,
+                "triples": 0
+              },
+              "status": "valid",
+              "unit": "count",
+              "value": 0
+            }
+          }
+        }
+      ],
+      "sample": {
+        "count": 1,
+        "digest": "ae05f97a4a87fc3bdcb8feff2b1cb3deffd8053e6f417005ba5036a3c0437b61",
+        "grain": "plate_appearance",
+        "key_fields": [
+          "game_pk",
+          "at_bat_number"
+        ],
+        "requested_count": null,
+        "sample_ref": "b08b346c188d470091311e8a9e530208",
+        "state": "known-nonempty"
+      }
+    }
+  },
+  "right": {
+    "analysis": "partial",
+    "membership": [
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-28",
+        "final_by_utc": "2025-09-28 23:59:59",
+        "game_pk": "776139",
+        "gid": "SEA202509280",
+        "last_play_end_utc": "2025-09-28 21:54:23.956",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-27",
+        "final_by_utc": "2025-09-28 23:59:59",
+        "game_pk": "776150",
+        "gid": "SEA202509270",
+        "last_play_end_utc": "2025-09-28 04:18:50.205",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-26",
+        "final_by_utc": "2025-09-27 23:59:59",
+        "game_pk": "776168",
+        "gid": "SEA202509260",
+        "last_play_end_utc": "2025-09-27 04:31:21.08",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-25",
+        "final_by_utc": "2025-09-25 23:59:59",
+        "game_pk": "776185",
+        "gid": "ARI202509250",
+        "last_play_end_utc": "2025-09-25 22:14:41.028",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-24",
+        "final_by_utc": "2025-09-25 23:59:59",
+        "game_pk": "776193",
+        "gid": "ARI202509240",
+        "last_play_end_utc": "2025-09-25 05:02:19.634",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-23",
+        "final_by_utc": "2025-09-24 23:59:59",
+        "game_pk": "776213",
+        "gid": "ARI202509230",
+        "last_play_end_utc": "2025-09-24 04:20:23.178",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-21",
+        "final_by_utc": "2025-09-21 23:59:59",
+        "game_pk": "776227",
+        "gid": "LAN202509210",
+        "last_play_end_utc": "2025-09-21 22:37:12.924",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-20",
+        "final_by_utc": "2025-09-21 23:59:59",
+        "game_pk": "776233",
+        "gid": "LAN202509200",
+        "last_play_end_utc": "2025-09-21 04:09:29.255",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-19",
+        "final_by_utc": "2025-09-20 23:59:59",
+        "game_pk": "776256",
+        "gid": "LAN202509190",
+        "last_play_end_utc": "2025-09-20 04:57:27.348",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-18",
+        "final_by_utc": "2025-09-19 23:59:59",
+        "game_pk": "776271",
+        "gid": "LAN202509180",
+        "last_play_end_utc": "2025-09-19 04:49:28.626",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-17",
+        "final_by_utc": "2025-09-18 23:59:59",
+        "game_pk": "776280",
+        "gid": "LAN202509170",
+        "last_play_end_utc": "2025-09-18 04:29:38.95",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-16",
+        "final_by_utc": "2025-09-17 23:59:59",
+        "game_pk": "776297",
+        "gid": "LAN202509160",
+        "last_play_end_utc": "2025-09-17 04:55:43.629",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-15",
+        "final_by_utc": "2025-09-16 23:59:59",
+        "game_pk": "776311",
+        "gid": "LAN202509150",
+        "last_play_end_utc": "2025-09-16 05:06:22.193",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-14",
+        "final_by_utc": "2025-09-14 23:59:59",
+        "game_pk": "776325",
+        "gid": "SFN202509140",
+        "last_play_end_utc": "2025-09-14 23:14:58.493",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-13",
+        "final_by_utc": "2025-09-14 23:59:59",
+        "game_pk": "776328",
+        "gid": "SFN202509130",
+        "last_play_end_utc": "2025-09-14 04:20:27.109",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-12",
+        "final_by_utc": "2025-09-13 23:59:59",
+        "game_pk": "776350",
+        "gid": "SFN202509120",
+        "last_play_end_utc": "2025-09-13 04:54:09.708",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-10",
+        "final_by_utc": "2025-09-11 23:59:59",
+        "game_pk": "776380",
+        "gid": "LAN202509100",
+        "last_play_end_utc": "2025-09-11 04:53:59.175",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-09",
+        "final_by_utc": "2025-09-10 23:59:59",
+        "game_pk": "776389",
+        "gid": "LAN202509090",
+        "last_play_end_utc": "2025-09-10 04:22:58.161",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-08",
+        "final_by_utc": "2025-09-09 23:59:59",
+        "game_pk": "776408",
+        "gid": "LAN202509080",
+        "last_play_end_utc": "2025-09-09 04:38:50.9",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "h",
+        "team": "LAN",
+        "vishome": "h"
+      },
+      {
+        "batch": "retrosheet-2025",
+        "date": "2025-09-07",
+        "final_by_utc": "2025-09-07 23:59:59",
+        "game_pk": "776427",
+        "gid": "BAL202509070",
+        "last_play_end_utc": "2025-09-07 20:29:07.678",
+        "lgID": "NL",
+        "number": 0,
+        "reported_resume_date": null,
+        "source_vishome": "v",
+        "team": "LAN",
+        "vishome": "v"
+      }
+    ],
+    "method": "retrosheet_outcome",
+    "reasons": [
+      "unknown_completion"
+    ],
+    "rows": [
+      {
+        "cells": {
+          "ab": {
+            "components": {
+              "ab": 479
+            },
+            "denominators": [],
+            "missing": {
+              "ab": 0
+            },
+            "status": "valid",
+            "unit": "count",
+            "value": 479
+          },
+          "slg": {
+            "components": {
+              "ab": 479,
+              "doubles": 23,
+              "h": 124,
+              "hr": 28,
+              "triples": 2
+            },
+            "denominators": [
+              479
+            ],
+            "missing": {
+              "ab": 0,
+              "doubles": 0,
+              "h": 0,
+              "hr": 0,
+              "triples": 0
+            },
+            "status": "valid",
+            "unit": "ratio",
+            "value": 0.4906054279749478
+          },
+          "tb": {
+            "components": {
+              "doubles": 23,
+              "h": 124,
+              "hr": 28,
+              "triples": 2
+            },
+            "denominators": [],
+            "missing": {
+              "doubles": 0,
+              "h": 0,
+              "hr": 0,
+              "triples": 0
+            },
+            "status": "valid",
+            "unit": "count",
+            "value": 235
+          }
+        },
+        "subject": {
+          "id": "LAN",
+          "type": "team"
+        }
+      },
+      {
+        "cells": {
+          "ab": {
+            "components": {
+              "ab": null
+            },
+            "denominators": [],
+            "missing": {
+              "ab": null
+            },
+            "status": "incomplete",
+            "unit": "count",
+            "value": null
+          },
+          "slg": {
+            "components": {
+              "ab": null,
+              "doubles": null,
+              "h": null,
+              "hr": null,
+              "triples": null
+            },
+            "denominators": [],
+            "missing": {
+              "ab": null,
+              "doubles": null,
+              "h": null,
+              "hr": null,
+              "triples": null
+            },
+            "status": "incomplete",
+            "unit": "ratio",
+            "value": null
+          },
+          "tb": {
+            "components": {
+              "doubles": null,
+              "h": null,
+              "hr": null,
+              "triples": null
+            },
+            "denominators": [],
+            "missing": {
+              "doubles": null,
+              "h": null,
+              "hr": null,
+              "triples": null
+            },
+            "status": "incomplete",
+            "unit": "count",
+            "value": null
+          }
+        },
+        "subject": {
+          "id": "NL",
+          "type": "league"
+        }
+      }
+    ],
+    "sample": {
+      "count": 20,
+      "digest": "fcadb2e23b6540de79e288ac5588fe3ba112fdb9858c718e31ae94e1b618407c",
+      "grain": "team_game",
+      "key_fields": [
+        "gid",
+        "team"
+      ],
+      "requested_count": 20,
+      "sample_ref": "00e161aba5994afcabbd0b8cbcc1ee64",
+      "state": "known-nonempty"
+    }
+  },
+  "schedule_matches": 2430,
+  "snapshot": "c02c7ff7f0304793bccd28e3268dd8e1",
+  "stints": {
+    "analysis": "complete",
+    "membership": [
+      {
+        "batch": "lahman-Batting",
+        "lgID": "AL",
+        "playerID": "baderha01",
+        "stint": 1,
+        "teamID": "MIN",
+        "yearID": 2025
+      },
+      {
+        "batch": "lahman-Batting",
+        "lgID": "NL",
+        "playerID": "baderha01",
+        "stint": 2,
+        "teamID": "PHI",
+        "yearID": 2025
+      }
+    ],
+    "method": "stats.batting_season_stints",
+    "reasons": [],
+    "rows": [
+      {
+        "cells": {
+          "ab": {
+            "components": {
+              "ab": 448
+            },
+            "denominators": [],
+            "missing": {
+              "ab": 0
+            },
+            "status": "valid",
+            "unit": "count",
+            "value": 448
+          },
+          "ba": {
+            "components": {
+              "ab": 448,
+              "h": 124
+            },
+            "denominators": [
+              448
+            ],
+            "missing": {
+              "ab": 0,
+              "h": 0
+            },
+            "status": "valid",
+            "unit": "ratio",
+            "value": 0.2767857142857143
+          },
+          "hr": {
+            "components": {
+              "hr": 17
+            },
+            "denominators": [],
+            "missing": {
+              "hr": 0
+            },
+            "status": "valid",
+            "unit": "count",
+            "value": 17
+          },
+          "tb": {
+            "components": {
+              "doubles": 24,
+              "h": 124,
+              "hr": 17,
+              "triples": 1
+            },
+            "denominators": [],
+            "missing": {
+              "doubles": 0,
+              "h": 0,
+              "hr": 0,
+              "triples": 0
+            },
+            "status": "valid",
+            "unit": "count",
+            "value": 201
+          }
+        },
+        "subject": {
+          "id": "baderha01",
+          "type": "player"
+        }
+      }
+    ],
+    "sample": {
+      "count": 2,
+      "digest": "4982b46319b0394d6343fdd3d7427be60735994f766f153c903f1983c9296c6b",
+      "grain": "stats.batting_season_stints",
+      "key_fields": [
+        "yearID",
+        "lgID",
+        "teamID",
+        "playerID",
+        "stint"
+      ],
+      "requested_count": null,
+      "sample_ref": "85712b7176744a50b9ab2c76c90e4cec",
+      "state": "known-nonempty"
+    }
+  },
+  "verified_later_comparison": {
+    "as_of": "2026-12-02",
+    "result": {
+      "analysis": "complete",
+      "membership": [
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-28",
+          "final_by_utc": "2025-09-28 23:59:59",
+          "game_pk": "776139",
+          "gid": "SEA202509280",
+          "last_play_end_utc": "2025-09-28 21:54:23.956",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "v",
+          "team": "LAN",
+          "vishome": "v"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-27",
+          "final_by_utc": "2025-09-28 23:59:59",
+          "game_pk": "776150",
+          "gid": "SEA202509270",
+          "last_play_end_utc": "2025-09-28 04:18:50.205",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "v",
+          "team": "LAN",
+          "vishome": "v"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-26",
+          "final_by_utc": "2025-09-27 23:59:59",
+          "game_pk": "776168",
+          "gid": "SEA202509260",
+          "last_play_end_utc": "2025-09-27 04:31:21.08",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "v",
+          "team": "LAN",
+          "vishome": "v"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-25",
+          "final_by_utc": "2025-09-25 23:59:59",
+          "game_pk": "776185",
+          "gid": "ARI202509250",
+          "last_play_end_utc": "2025-09-25 22:14:41.028",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "v",
+          "team": "LAN",
+          "vishome": "v"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-24",
+          "final_by_utc": "2025-09-25 23:59:59",
+          "game_pk": "776193",
+          "gid": "ARI202509240",
+          "last_play_end_utc": "2025-09-25 05:02:19.634",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "v",
+          "team": "LAN",
+          "vishome": "v"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-23",
+          "final_by_utc": "2025-09-24 23:59:59",
+          "game_pk": "776213",
+          "gid": "ARI202509230",
+          "last_play_end_utc": "2025-09-24 04:20:23.178",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "v",
+          "team": "LAN",
+          "vishome": "v"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-21",
+          "final_by_utc": "2025-09-21 23:59:59",
+          "game_pk": "776227",
+          "gid": "LAN202509210",
+          "last_play_end_utc": "2025-09-21 22:37:12.924",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "h",
+          "team": "LAN",
+          "vishome": "h"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-20",
+          "final_by_utc": "2025-09-21 23:59:59",
+          "game_pk": "776233",
+          "gid": "LAN202509200",
+          "last_play_end_utc": "2025-09-21 04:09:29.255",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "h",
+          "team": "LAN",
+          "vishome": "h"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-19",
+          "final_by_utc": "2025-09-20 23:59:59",
+          "game_pk": "776256",
+          "gid": "LAN202509190",
+          "last_play_end_utc": "2025-09-20 04:57:27.348",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "h",
+          "team": "LAN",
+          "vishome": "h"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-18",
+          "final_by_utc": "2025-09-19 23:59:59",
+          "game_pk": "776271",
+          "gid": "LAN202509180",
+          "last_play_end_utc": "2025-09-19 04:49:28.626",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "h",
+          "team": "LAN",
+          "vishome": "h"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-17",
+          "final_by_utc": "2025-09-18 23:59:59",
+          "game_pk": "776280",
+          "gid": "LAN202509170",
+          "last_play_end_utc": "2025-09-18 04:29:38.95",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "h",
+          "team": "LAN",
+          "vishome": "h"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-16",
+          "final_by_utc": "2025-09-17 23:59:59",
+          "game_pk": "776297",
+          "gid": "LAN202509160",
+          "last_play_end_utc": "2025-09-17 04:55:43.629",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "h",
+          "team": "LAN",
+          "vishome": "h"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-15",
+          "final_by_utc": "2025-09-16 23:59:59",
+          "game_pk": "776311",
+          "gid": "LAN202509150",
+          "last_play_end_utc": "2025-09-16 05:06:22.193",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "h",
+          "team": "LAN",
+          "vishome": "h"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-14",
+          "final_by_utc": "2025-09-14 23:59:59",
+          "game_pk": "776325",
+          "gid": "SFN202509140",
+          "last_play_end_utc": "2025-09-14 23:14:58.493",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "v",
+          "team": "LAN",
+          "vishome": "v"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-13",
+          "final_by_utc": "2025-09-14 23:59:59",
+          "game_pk": "776328",
+          "gid": "SFN202509130",
+          "last_play_end_utc": "2025-09-14 04:20:27.109",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "v",
+          "team": "LAN",
+          "vishome": "v"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-12",
+          "final_by_utc": "2025-09-13 23:59:59",
+          "game_pk": "776350",
+          "gid": "SFN202509120",
+          "last_play_end_utc": "2025-09-13 04:54:09.708",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "v",
+          "team": "LAN",
+          "vishome": "v"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-10",
+          "final_by_utc": "2025-09-11 23:59:59",
+          "game_pk": "776380",
+          "gid": "LAN202509100",
+          "last_play_end_utc": "2025-09-11 04:53:59.175",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "h",
+          "team": "LAN",
+          "vishome": "h"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-09",
+          "final_by_utc": "2025-09-10 23:59:59",
+          "game_pk": "776389",
+          "gid": "LAN202509090",
+          "last_play_end_utc": "2025-09-10 04:22:58.161",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "h",
+          "team": "LAN",
+          "vishome": "h"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-08",
+          "final_by_utc": "2025-09-09 23:59:59",
+          "game_pk": "776408",
+          "gid": "LAN202509080",
+          "last_play_end_utc": "2025-09-09 04:38:50.9",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "h",
+          "team": "LAN",
+          "vishome": "h"
+        },
+        {
+          "batch": "retrosheet-2025",
+          "date": "2025-09-07",
+          "final_by_utc": "2025-09-07 23:59:59",
+          "game_pk": "776427",
+          "gid": "BAL202509070",
+          "last_play_end_utc": "2025-09-07 20:29:07.678",
+          "lgID": "NL",
+          "number": 0,
+          "reported_resume_date": null,
+          "source_vishome": "v",
+          "team": "LAN",
+          "vishome": "v"
+        }
+      ],
+      "method": "retrosheet_outcome",
+      "reasons": [],
+      "rows": [
+        {
+          "cells": {
+            "ab": {
+              "components": {
+                "ab": 207
+              },
+              "denominators": [],
+              "missing": {
+                "ab": 0
+              },
+              "status": "valid",
+              "unit": "count",
+              "value": 207
+            },
+            "slg": {
+              "components": {
+                "ab": 207,
+                "doubles": 10,
+                "h": 54,
+                "hr": 10,
+                "triples": 0
+              },
+              "denominators": [
+                207
+              ],
+              "missing": {
+                "ab": 0,
+                "doubles": 0,
+                "h": 0,
+                "hr": 0,
+                "triples": 0
+              },
+              "status": "valid",
+              "unit": "ratio",
+              "value": 0.45410628019323673
+            },
+            "tb": {
+              "components": {
+                "doubles": 10,
+                "h": 54,
+                "hr": 10,
+                "triples": 0
+              },
+              "denominators": [],
+              "missing": {
+                "doubles": 0,
+                "h": 0,
+                "hr": 0,
+                "triples": 0
+              },
+              "status": "valid",
+              "unit": "count",
+              "value": 94
+            }
+          },
+          "subject": {
+            "id": "LAN",
+            "type": "team"
+          }
+        },
+        {
+          "cells": {
+            "ab": {
+              "components": {
+                "ab": 2542
+              },
+              "denominators": [],
+              "missing": {
+                "ab": 0
+              },
+              "status": "valid",
+              "unit": "count",
+              "value": 2542
+            },
+            "slg": {
+              "components": {
+                "ab": 2542,
+                "doubles": 99,
+                "h": 632,
+                "hr": 89,
+                "triples": 6
+              },
+              "denominators": [
+                2542
+              ],
+              "missing": {
+                "ab": 0,
+                "doubles": 0,
+                "h": 0,
+                "hr": 0,
+                "triples": 0
+              },
+              "status": "valid",
+              "unit": "ratio",
+              "value": 0.3973249409913454
+            },
+            "tb": {
+              "components": {
+                "doubles": 99,
+                "h": 632,
+                "hr": 89,
+                "triples": 6
+              },
+              "denominators": [],
+              "missing": {
+                "doubles": 0,
+                "h": 0,
+                "hr": 0,
+                "triples": 0
+              },
+              "status": "valid",
+              "unit": "count",
+              "value": 1010
+            }
+          },
+          "subject": {
+            "id": "NL",
+            "type": "league"
+          }
+        }
+      ],
+      "sample": {
+        "count": 20,
+        "digest": "fcadb2e23b6540de79e288ac5588fe3ba112fdb9858c718e31ae94e1b618407c",
+        "grain": "team_game",
+        "key_fields": [
+          "gid",
+          "team"
+        ],
+        "requested_count": 20,
+        "sample_ref": "0a28d561672b430e8c2fe8fec29aa490",
+        "state": "known-nonempty"
+      }
+    }
+  },
+  "walks": {
+    "analysis": "complete",
+    "membership": [
+      {
+        "anchor": 8,
+        "batch": "retrosheet-2025",
+        "batteam": "LAN",
+        "gid": "CHN202503180",
+        "inning": 2,
+        "intentional": 0,
+        "leadoff_walk": 1,
+        "subsequent_runs": 0,
+        "top_bot": 0
+      },
+      {
+        "anchor": 25,
+        "batch": "retrosheet-2025",
+        "batteam": "LAN",
+        "gid": "CHN202503180",
+        "inning": 4,
+        "intentional": 0,
+        "leadoff_walk": 1,
+        "subsequent_runs": 0,
+        "top_bot": 0
+      }
+    ],
+    "method": "runs_after_leadoff_walk",
+    "reasons": [],
+    "rows": [
+      {
+        "cells": {
+          "mean": {
+            "components": {
+              "qualifying_halves": 2,
+              "subsequent_runs": 0
+            },
+            "status": "valid",
+            "value": 0.0
+          },
+          "qualifying_halves": {
+            "components": {
+              "qualifying_halves": 2,
+              "subsequent_runs": 0
+            },
+            "status": "valid",
+            "value": 2
+          },
+          "subsequent_runs": {
+            "components": {
+              "qualifying_halves": 2,
+              "subsequent_runs": 0
+            },
+            "status": "valid",
+            "value": 0
+          }
+        }
+      }
+    ],
+    "sample": {
+      "count": 2,
+      "digest": "2c1e351f679cb52a58b4831df089e7d3a0837f601b07a108791426d554b21b3d",
+      "grain": "half_inning",
+      "key_fields": [
+        "gid",
+        "inning",
+        "top_bot"
+      ],
+      "requested_count": null,
+      "sample_ref": "ea79de4644a84faf824453f09a63733f",
+      "state": "known-nonempty"
+    }
+  }
+}
