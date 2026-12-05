@@ -4,4 +4,5 @@ Index of what this agent has done on BatLab. One line per entry, newest first, l
 
 ## Entries
 
+- 2026-12-05: [skills updated for the accounts branch](2026-12-05-auth-branch-skill-updates.md); agent files for the leads still stale.
 - 2026-12-02: created, nothing done yet.

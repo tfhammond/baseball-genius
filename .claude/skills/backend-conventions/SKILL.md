@@ -5,7 +5,7 @@ description: "The back end rules for BatLab, with the reasons: run everything th
 
 # Back end conventions
 
-Rules for the Python side, each with why it exists. Sources are the two setup guides, the Requirements Specification and the repository as of 2026-12-02. Where no rule exists yet because the code does not, this file says so rather than inventing one; the first person to build that part proposes the pattern through `backend-lead` or `architect`, and `docs-writer` records it here.
+Rules for the Python side, each with why it exists. Sources are the two setup guides, the Requirements Specification and the repository as of 2026-12-02; the layout, accounts and test sections were re-read from the `feature/auth-signup-login-logout` branch on 2026-12-05. Where no rule exists yet because the code does not, this file says so rather than inventing one; the first person to build that part proposes the pattern through `backend-lead` or `architect`, and `docs-writer` records it here.
 
 ## Layout today
 
@@ -18,11 +18,23 @@ pyproject.toml     project "BatLab", Python >= 3.12
 uv.lock
 .env.example       DJANGO_SECRET_KEY, DJANGO_DEBUG, DATABASE_URL
 ingestion/         acquisition, database builds, queries and reports
-tests/             offline regression suite
+accounts/          signup, login, logout, welcome and dashboard views, forms, urls; no models
+templates/         site-wide templates: base.html, welcome.html, dashboard.html, form_fields.html
+static/css/        site.css, the one stylesheet (STATICFILES_DIRS)
+tests/             offline suite; tests/settings.py swaps in in-memory SQLite
 data/local/        local data root, ignored by git
 ```
 
-Django exposes administration and session-authenticated statistical operations at `/api/stats/<operation>/`.
+Django exposes administration, session-authenticated statistical operations at `/api/stats/<operation>/`, and the account pages from `accounts/urls.py` (branch `feature/auth-signup-login-logout` as of 2026-12-05).
+
+## Accounts
+
+Chosen in that pull request and **pending team confirmation**:
+
+- **Built-in `django.contrib.auth` `User`**, no custom user model and no migration of our own. The email, stripped and lowercased, is stored as both `username` and `email`, so an email is at most 150 characters. Login is by email and password.
+- Routes: `/` welcome (a signed-in user is redirected to the dashboard), `/signup/` (Email, Password, Confirm password; logs the new user in), `/login/` (Django's `LoginView`, one generic error for any failure, follows `next` only on this host), `/logout/` (GET shows the H42 confirmation and changes nothing; only a POST with the CSRF token logs out), `/dashboard/` (`login_required`). `LOGIN_URL`, `LOGIN_REDIRECT_URL` and `LOGOUT_REDIRECT_URL` are in `config/settings.py`.
+- **Signup says when an email is already registered.** That reveals which emails have accounts; accepted as a trade-off for a clear message.
+- **Not built yet:** login rate limiting (needs a `security-auditor` review before any public deployment), password reset, email verification.
 
 ## The environment
 
@@ -37,7 +49,7 @@ Django exposes administration and session-authenticated statistical operations a
 
 - `config/environment.py` loads the repository-root `.env` for Django and the CLI. `INGESTION_DATA` defaults to repository-relative `data/local/analytics`. Read a new setting the same way (`env("NAME")`, `env.bool`, `env.list`), give it a default only when a missing value is harmless, and add it to `.env.example`. A key that is required and missing should fail at startup, as `DJANGO_SECRET_KEY` and `DATABASE_URL` do. A secret gets an empty placeholder, never a value.
 - `DEBUG` defaults to `False`; local `.env` sets it `True`. `ALLOWED_HOSTS` defaults to localhost.
-- Settings refuse a `DATABASE_URL` that is not PostgreSQL. Do not weaken that to make something run on SQLite; `db.sqlite3` is in `.gitignore` for a reason.
+- Settings refuse a `DATABASE_URL` that is not PostgreSQL. Do not weaken that to make something run on SQLite; `db.sqlite3` is in `.gitignore` for a reason. The one sanctioned exception is `tests/settings.py`, which swaps in in-memory SQLite after the project settings load, so tests cannot reach the shared server.
 - **`.env` is never committed, and no secret is ever printed**, logged, pasted into a PR, put in a prompt, or copied into a skill or a memory file. The shared `DATABASE_URL` is a credential for the whole team's database. To show a variable is set, show its name.
 - Provider keys (LLM, live scores), when they exist: empty placeholder in `.env.example`, real value in server-side environment settings only.
 
@@ -50,7 +62,7 @@ Every teammate's Django points at the same hosted database. There is no private 
 - **Prefer additive changes.** A new nullable column or a new table cannot break a teammate who has not pulled yet. A rename or a drop breaks every laptop still on the old code the moment it is applied, so it needs a conversation and a moment everybody has agreed.
 - **Do not write stray rows.** The only sanctioned write outside the application is `scripts/db_smoke`, which creates `auth_group` rows named `setup-demo-...`. Test accounts and probe rows left in the shared database are seen by everybody; remove what you create.
 - **Do not point destructive commands at it:** `flush`, `sqlflush`, `migrate <app> zero`, `dbshell` with a DELETE. Read-only inspection (`SELECT`) is fine.
-- **Tests and this database:** Django's test runner creates and destroys a separate `test_` database on the same server. Whether the shared development role is allowed to do that has not been checked as of 2026-12-02. See `testing-playbook`.
+- **Tests never touch this database.** `tests/settings.py` imports the project settings and then replaces `DATABASES` with in-memory SQLite, and the Django tests refuse to run on anything else. Run them with `uv run --locked python -m unittest discover` (or `manage.py test`, also safe). See `testing-playbook`.
 - `DEFAULT_AUTO_FIELD` is `BigAutoField`. Use Django's built-in `auth` for accounts (the work plan says so); do not write password handling by hand.
 
 ## DuckDB: the statistics, read-only
