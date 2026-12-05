@@ -12,12 +12,34 @@ DUPLICATE_EMAIL = "An account with this email already exists."
 PASSWORD_MISMATCH = "The passwords do not match."
 INVALID_LOGIN = "The email or password is incorrect."
 
+# templates/form_fields.html gives the block of form-wide errors this id.
+FORM_ERRORS_ID = "form-errors"
+
 
 def normalise_email(value):
     return (value or "").strip().lower()
 
 
-class SignupForm(forms.Form):
+class DescribedErrorsMixin:
+    """Point every input at a form-wide error, as well as at its own, so screen readers announce both.
+
+    Django already sets aria-describedby to "<id>_error" for a field's own errors,
+    but it skips the form-wide error a failed login produces.
+    """
+
+    def full_clean(self):
+        super().full_clean()
+        if not self.non_field_errors():
+            return
+        for name, field in self.fields.items():
+            bound = self[name]
+            ids = [FORM_ERRORS_ID]
+            if bound.errors:
+                ids.append(f"{bound.auto_id}_error")
+            field.widget.attrs["aria-describedby"] = " ".join(ids)
+
+
+class SignupForm(DescribedErrorsMixin, forms.Form):
     email = forms.EmailField(label="Email", max_length=EMAIL_MAX_LENGTH)
     password1 = forms.CharField(
         label="Password",
@@ -69,7 +91,7 @@ class SignupForm(forms.Form):
             return None
 
 
-class LoginForm(AuthenticationForm):
+class LoginForm(DescribedErrorsMixin, AuthenticationForm):
     """Email and password. One message for every failed attempt, so it does not reveal which emails exist."""
 
     username = forms.EmailField(

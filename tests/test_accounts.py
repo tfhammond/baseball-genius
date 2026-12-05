@@ -211,3 +211,57 @@ class Pages(TestCase):
 
         self.assertEqual(resolve("/api/stats/query_stats/").func.__name__, "dispatch")
         self.assertEqual(self.client.get("/api/stats/query_stats/").status_code, 405)
+
+
+class Presentation(TestCase):
+    """The shared stylesheet, the sidebar for each visitor, and error markup a screen reader can follow."""
+
+    def test_every_page_links_the_one_stylesheet(self):
+        for url in ["/", "/signup/", "/login/"]:
+            self.assertContains(self.client.get(url), 'href="/static/css/site.css"', msg_prefix=url)
+        self.client.force_login(make_user())
+        for url in ["/dashboard/", "/logout/"]:
+            self.assertContains(self.client.get(url), 'href="/static/css/site.css"', msg_prefix=url)
+
+    def test_stylesheet_is_found_by_the_static_finders(self):
+        from django.contrib.staticfiles import finders
+
+        self.assertIsNotNone(finders.find("css/site.css"))
+
+    def test_visitor_sidebar_has_the_tagline_and_no_navigation(self):
+        response = self.client.get("/")
+        self.assertContains(response, "Baseball questions.")
+        self.assertNotContains(response, 'aria-label="Main"')
+        self.assertNotContains(response, "Log out")
+
+    def test_member_sidebar_is_dashboard_and_log_out_only(self):
+        self.client.force_login(make_user())
+        response = self.client.get("/dashboard/")
+        self.assertContains(response, '<a href="/dashboard/" aria-current="page">Dashboard</a>', html=True)
+        self.assertContains(response, '<a href="/logout/">Log out</a>', html=True)
+        for absent in ("Simulations", "Live Games", "Statistics Organization", "Chat Interface", "History"):
+            self.assertNotContains(response, absent)
+
+    def test_logout_page_uses_the_dark_theme_and_marks_log_out(self):
+        self.client.force_login(make_user())
+        response = self.client.get("/logout/")
+        self.assertContains(response, '<body class="theme-dark">')
+        self.assertContains(response, '<a href="/logout/" aria-current="page">Log out</a>', html=True)
+
+    def test_failed_login_keeps_the_email_and_describes_both_inputs(self):
+        make_user("fan@example.com")
+        response = self.client.post("/login/", {"username": "fan@example.com", "password": "nope-nope-nope"})
+        self.assertContains(response, 'id="form-errors"')
+        self.assertContains(response, 'value="fan@example.com"')
+        self.assertContains(response, 'aria-describedby="form-errors"', count=2)
+        self.assertNotContains(response, "nope-nope-nope")
+
+    def test_field_error_is_linked_to_its_input(self):
+        response = self.client.post(
+            "/signup/",
+            {"email": "new@example.com", "password1": PASSWORD, "password2": PASSWORD + "x"},
+        )
+        self.assertContains(response, 'id="id_password2_error"')
+        self.assertContains(response, 'aria-describedby="id_password2_error"')
+        self.assertContains(response, 'aria-invalid="true"')
+        self.assertContains(response, 'value="new@example.com"')

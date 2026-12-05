@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block breadcrumb %}<p class="breadcrumb">Welcome</p>{% endblock %}
+{% block breadcrumb %}<p class="breadcrumb ruled">Welcome</p>{% endblock %}
 {% block content %}
   <h1>Baseball, understood.</h1>
-  <p>Ask better questions. Discover the numbers behind the game.</p>
+  <p class="subtext">Ask better questions. Discover the numbers behind the game.</p>
   <p>Natural-language analysis, transparent calculations, and a complete view of baseball performance.</p>
-  <p>
+  <p class="actions">
     <a class="button primary" href="{% url 'login' %}">Log In</a>
     <a class="button" href="{% url 'signup' %}">Create Account</a>
   </p>

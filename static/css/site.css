@@ -1,0 +1,340 @@
+/*
+  BatLab site styles. One file, no build step.
+  Colours were sampled from the Prototype renders of H01, H04, H07 and H42.
+*/
+
+:root {
+  --sidebar: #17231d;
+  --sidebar-text: #d9ddd3;
+  --sidebar-muted: #a6aba1;
+  --gold: #c9a865;
+  --gold-fill: #d5ba80;
+  --gold-hover: #e0c993;
+  --page: #f7f5ef;
+  --ink: #1d2721;
+  --muted: #5f645c;
+  --rule: #e2e5db;
+  --input: #fffdf6;
+  --input-border: #d6d9ce;
+  --secondary: #e6ebe0;
+  --secondary-hover: #d9e0d2;
+  --primary-hover: #2a3a31;
+  --white: #ffffff;
+  --error: #9b2c1f;
+  --error-fill: #f8e9e4;
+  --dark-page: #111c18;
+  --dark-rule: #24332d;
+  --dark-text: #e6e8e1;
+  --dark-muted: #a3aaa2;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  display: flex;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: var(--page);
+  color: var(--ink);
+}
+
+/* Sidebar */
+
+.sidebar {
+  flex: 0 0 236px;
+  padding: 1.75rem 1.25rem;
+  background: var(--sidebar);
+  color: var(--sidebar-text);
+  font-size: 14px;
+}
+
+.brand {
+  max-width: 8em;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.brand-tag {
+  margin: 0.9rem 0 1.4rem;
+  color: var(--gold);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sidebar-intro {
+  margin: 0;
+  color: var(--sidebar-text);
+  line-height: 1.35;
+}
+
+.sidebar nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar a {
+  display: inline-block;
+  padding: 0.1rem 0;
+  color: var(--sidebar-text);
+  text-decoration: none;
+}
+
+.sidebar a:hover {
+  color: var(--white);
+  text-decoration: underline;
+}
+
+.sidebar a[aria-current="page"] {
+  color: var(--gold);
+}
+
+.account {
+  margin-top: 1.75rem;
+}
+
+.account-email {
+  margin: 0;
+  color: var(--sidebar-text);
+  overflow-wrap: anywhere;
+}
+
+.account a {
+  color: var(--sidebar-muted);
+  font-size: 0.8125rem;
+}
+
+/* Main area */
+
+main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2rem 2.5rem 3rem;
+}
+
+.content {
+  max-width: 46rem;
+}
+
+.breadcrumb {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.breadcrumb.ruled {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.subtext {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.page-head {
+  max-width: 24rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.page-head .subtext {
+  margin-bottom: 0;
+}
+
+/* Forms */
+
+form {
+  max-width: 24rem;
+}
+
+.field {
+  margin-bottom: 1.1rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.field input {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  background: var(--input);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.field input:focus {
+  border-color: var(--ink);
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.field-errors {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--error);
+  font-size: 0.8125rem;
+}
+
+.form-errors {
+  margin-bottom: 1.1rem;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid var(--error);
+  background: var(--error-fill);
+  color: var(--error);
+  font-size: 0.875rem;
+}
+
+.form-errors p {
+  margin: 0;
+}
+
+/* Buttons: pills */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--secondary-hover);
+}
+
+.button.primary {
+  background: var(--sidebar);
+  color: var(--white);
+}
+
+.button.primary:hover {
+  background: var(--primary-hover);
+}
+
+.button:focus-visible,
+.sidebar a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Dark pages (H42, log out) */
+
+body.theme-dark {
+  background: var(--dark-page);
+  color: var(--dark-text);
+}
+
+.theme-dark .breadcrumb {
+  color: var(--gold);
+}
+
+.theme-dark .subtext {
+  color: var(--dark-muted);
+}
+
+.theme-dark .page-head {
+  position: relative;
+  max-width: none;
+  border-bottom-color: var(--dark-rule);
+}
+
+.theme-dark .page-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 2.5rem;
+  border-bottom: 1px solid var(--gold);
+}
+
+.theme-dark .button {
+  border-color: var(--dark-rule);
+  background: transparent;
+  color: var(--dark-text);
+}
+
+.theme-dark .button:hover {
+  border-color: var(--dark-muted);
+}
+
+.theme-dark .button.primary {
+  border-color: var(--gold-fill);
+  background: var(--gold-fill);
+  color: var(--sidebar);
+}
+
+.theme-dark .button.primary:hover {
+  background: var(--gold-hover);
+}

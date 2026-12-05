@@ -2,12 +2,16 @@
 {% block title %}Create your account | Baseball Analysis{% endblock %}
 {% block breadcrumb %}<p class="breadcrumb">Welcome</p>{% endblock %}
 {% block content %}
-  <h1>Create your account</h1>
-  <p>Explore baseball through data.</p>
+  <div class="page-head">
+    <h1>Create your account</h1>
+    <p class="subtext">Explore baseball through data.</p>
+  </div>
   <form method="post" action="{% url 'signup' %}" novalidate>
     {% csrf_token %}
     {% include "form_fields.html" %}
-    <button type="submit" class="button primary">Create Account</button>
-    <a class="button" href="{% url 'login' %}">Log In</a>
+    <div class="actions">
+      <button type="submit" class="button primary">Create Account</button>
+      <a class="button" href="{% url 'login' %}">Log In</a>
+    </div>
   </form>
 {% endblock %}

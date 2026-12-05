@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Dashboard | Baseball Analysis{% endblock %}
-{% block breadcrumb %}<p class="breadcrumb">Dashboard</p>{% endblock %}
+{% block breadcrumb %}<p class="breadcrumb ruled">Dashboard</p>{% endblock %}
 {% block content %}
   <h1>Your baseball workspace</h1>
-  <p>Signed in as {{ user.email }}</p>
+  <p class="subtext">Signed in as {{ user.email }}</p>
 {% endblock %}
