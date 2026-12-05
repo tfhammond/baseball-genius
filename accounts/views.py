@@ -1,0 +1,53 @@
+from django.conf import settings
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_http_methods
+
+from .forms import LoginForm, SignupForm
+
+
+@require_http_methods(["GET"])
+def welcome(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+    return render(request, "welcome.html")
+
+
+@require_http_methods(["GET", "POST"])
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+    form = SignupForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        if user is not None:
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            return redirect("dashboard")
+    return render(request, "accounts/signup.html", {"form": form})
+
+
+class EmailLoginView(LoginView):
+    """Django's LoginView: it only follows a `next` on this host (url_has_allowed_host_and_scheme)."""
+
+    form_class = LoginForm
+    template_name = "accounts/login.html"
+    redirect_authenticated_user = True
+
+
+@require_http_methods(["GET", "POST"])
+def logout_view(request):
+    """GET asks for confirmation and changes nothing. Only a POST with a valid CSRF token logs out."""
+    if request.method == "POST":
+        logout(request)
+        return redirect(settings.LOGOUT_REDIRECT_URL)
+    if not request.user.is_authenticated:
+        return redirect("welcome")
+    return render(request, "accounts/logout_confirm.html")
+
+
+@login_required
+@require_http_methods(["GET"])
+def dashboard(request):
+    return render(request, "dashboard.html")

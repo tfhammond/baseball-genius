@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Baseball Analysis{% endblock %}</title>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <aside class="sidebar">
+    <p class="brand">Baseball Analysis</p>
+    <p class="brand-tag">Research Workspace</p>
+    {% block sidebar %}
+      {% if user.is_authenticated %}
+        <nav>
+          <a href="{% url 'dashboard' %}">Dashboard</a>
+        </nav>
+        <p class="account">{{ user.email }}</p>
+        <a href="{% url 'logout' %}">Log out</a>
+      {% else %}
+        <p>Baseball questions. Clear answers.</p>
+      {% endif %}
+    {% endblock %}
+  </aside>
+  <main>
+    {% block breadcrumb %}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

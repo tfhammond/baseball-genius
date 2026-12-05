@@ -5,3 +5,4 @@ Index of what this agent has done on BatLab. One line per entry, newest first, l
 ## Entries
 
 - 2026-12-02: created, nothing done yet.
+- 2026-12-05: signup, login, logout for Elisha on `feature/auth-signup-login-logout`; built-in User with lowercased email as username, no migration; offline tests on in-memory SQLite via `tests/settings.py`. [detail](2026-12-05-auth-signup-login-logout.md)
