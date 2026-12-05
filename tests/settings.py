@@ -19,3 +19,6 @@ DATABASES = {
 }
 # A fast hasher keeps signup and login tests quick; production keeps Django's default.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+# manage.py test uses this runner, which refuses any database but in-memory SQLite.
+TEST_RUNNER = "tests.django_db.InMemorySQLiteRunner"

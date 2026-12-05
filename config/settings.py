@@ -100,6 +100,12 @@ LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "welcome"
 
 
+# Tests: refuse to build a test database anywhere but in-memory SQLite, so
+# `manage.py test --settings=config.settings` cannot reach the shared server.
+
+TEST_RUNNER = "tests.django_db.InMemorySQLiteRunner"
+
+
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 

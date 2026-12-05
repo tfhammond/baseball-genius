@@ -1,49 +1,20 @@
 """Signup, login and logout, run against an in-memory SQLite database.
 
-The suite runs under `python -m unittest discover`, not Django's test runner, so
-this module builds and destroys its own test database. It refuses to start if
-the configured database is anything but in-memory SQLite, which keeps the
-shared PostgreSQL database out of reach.
+The database setup and the guard that keeps these tests off the shared
+PostgreSQL server live in tests/django_db.py.
 """
 
-import os
+from unittest.mock import patch
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "tests.settings")
+from tests.django_db import setUpModule, tearDownModule  # noqa: F401  (unittest module fixtures)
 
-import django  # noqa: E402
-
-django.setup()
-
-from django.conf import settings  # noqa: E402
 from django.contrib.auth import get_user_model  # noqa: E402
-from django.db import connection  # noqa: E402
-from django.test import TestCase  # noqa: E402
-from django.test.utils import (  # noqa: E402
-    setup_test_environment,
-    teardown_test_environment,
-)
+from django.db import IntegrityError  # noqa: E402
+from django.test import Client, TestCase  # noqa: E402
 
 from accounts.forms import DUPLICATE_EMAIL, INVALID_LOGIN, PASSWORD_MISMATCH  # noqa: E402
 
 PASSWORD = "curveball-ledger-4412"
-_old_name = None
-
-
-def setUpModule():
-    global _old_name
-    db = settings.DATABASES["default"]
-    if db["ENGINE"] != "django.db.backends.sqlite3" or db["NAME"] != ":memory:":
-        raise RuntimeError(
-            "test_accounts must run with tests.settings (in-memory SQLite); "
-            "refusing to create tables on another database"
-        )
-    setup_test_environment()
-    _old_name = connection.creation.create_test_db(verbosity=0, autoclobber=True)
-
-
-def tearDownModule():
-    connection.creation.destroy_test_db(_old_name, verbosity=0)
-    teardown_test_environment()
 
 
 def make_user(email="fan@example.com", password=PASSWORD):
@@ -109,9 +80,26 @@ class Signup(TestCase):
         self.assertIn("password1", response.context["form"].errors)
         self.assertEqual(get_user_model().objects.count(), 0)
 
-    def test_csrf_is_enforced(self):
-        from django.test import Client
+    def test_session_key_rotates_on_signup(self):
+        before = self.client.session.session_key
+        self.assertIsNotNone(before)
+        self.assertRedirects(self.post(), "/dashboard/")
+        after = self.client.session.session_key
+        self.assertIsNotNone(after)
+        self.assertNotEqual(before, after)
 
+    def test_integrity_error_on_save_is_a_duplicate_email_and_signs_nobody_in(self):
+        # Another request creating the same email between validation and save.
+        with patch.object(
+            get_user_model().objects, "create_user", side_effect=IntegrityError("duplicate key")
+        ):
+            response = self.post()
+        self.assertEqual(response.status_code, 200)
+        self.assertFormError(response.context["form"], "email", DUPLICATE_EMAIL)
+        self.assertEqual(get_user_model().objects.count(), 0)
+        self.assertIsNone(signed_in_user_id(self.client))
+
+    def test_csrf_is_enforced(self):
         client = Client(enforce_csrf_checks=True)
         response = client.post(
             "/signup/",
@@ -138,6 +126,27 @@ class Login(TestCase):
             self.assertEqual(response.context["form"].non_field_errors(), [INVALID_LOGIN])
             self.assertContains(response, INVALID_LOGIN)
         self.assertIsNone(signed_in_user_id(self.client))
+
+    def test_session_key_rotates_on_login(self):
+        before = self.client.session.session_key
+        self.assertIsNotNone(before)
+        self.client.post("/login/", {"username": "fan@example.com", "password": PASSWORD})
+        after = self.client.session.session_key
+        self.assertEqual(signed_in_user_id(self.client), str(self.user.pk))
+        self.assertNotEqual(before, after)
+
+    def test_signed_in_user_with_next_pointing_at_login_goes_to_dashboard(self):
+        self.client.force_login(self.user)
+        for target in ("/login/", "/login/?next=/login/"):
+            response = self.client.get("/login/", {"next": target})
+            self.assertRedirects(response, "/dashboard/", msg_prefix=target)
+
+    def test_login_with_next_pointing_at_login_goes_to_dashboard(self):
+        response = self.client.post(
+            "/login/?next=/login/",
+            {"username": "fan@example.com", "password": PASSWORD},
+        )
+        self.assertRedirects(response, "/dashboard/")
 
     def test_safe_next_is_followed(self):
         response = self.client.post(
@@ -180,9 +189,15 @@ class Logout(TestCase):
         self.assertIsNone(signed_in_user_id(self.client))
         self.assertRedirects(self.client.get("/dashboard/"), "/login/?next=/dashboard/")
 
-    def test_post_without_csrf_token_is_refused(self):
-        from django.test import Client
+    def test_anonymous_post_ignores_an_offsite_next(self):
+        self.client.logout()
+        response = self.client.post(
+            "/logout/?next=https://evil.example.com/",
+            {"next": "https://evil.example.com/"},
+        )
+        self.assertRedirects(response, "/")
 
+    def test_post_without_csrf_token_is_refused(self):
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.user)
         self.assertEqual(client.post("/logout/").status_code, 403)

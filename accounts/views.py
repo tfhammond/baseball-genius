@@ -1,8 +1,11 @@
+from urllib.parse import urlsplit
+
 from django.conf import settings
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from .forms import LoginForm, SignupForm
@@ -34,6 +37,18 @@ class EmailLoginView(LoginView):
     form_class = LoginForm
     template_name = "accounts/login.html"
     redirect_authenticated_user = True
+
+    def get_redirect_url(self):
+        """The safe `next`, unless it points back at the login page.
+
+        A signed-in user at /login/?next=/login/ would otherwise make LoginView
+        raise its redirect-loop error (a 500). Returning "" falls back to
+        LOGIN_REDIRECT_URL.
+        """
+        url = super().get_redirect_url()
+        if url and urlsplit(url).path in (self.request.path, reverse("login")):
+            return ""
+        return url
 
 
 @require_http_methods(["GET", "POST"])
