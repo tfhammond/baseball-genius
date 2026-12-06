@@ -7,7 +7,7 @@ description: "How to test a change to BatLab for real, not just by reading it: s
 
 Reading a diff is not testing it. This is the sequence that catches what reading misses, in the order that wastes the least time. All commands run from the repository root. Say what you ran and what it printed; never report a pass you did not see.
 
-The ingestion suite uses `uv run --locked python -m unittest discover` with temporary DuckDB files and local catalogs. Run `uv run --locked python manage.py check` for Django. Release verification compares membership, outcomes and tracking coverage to retained data and checked-in baselines. [Verification commands](../../../documentation/ingestion/runbook.md) Nothing runs in CI yet. Adding pytest, Playwright or any other test dependency is a dependency change and goes through `backend-lead`.
+**The test command is `uv run --locked python -m unittest discover`.** It runs the ingestion suite (temporary DuckDB files, local catalogs) and the Django tests, which use `tests/settings.py`: it imports `config.settings`, then replaces `DATABASES` with in-memory SQLite and uses a fast test-only password hasher. `uv run --locked python manage.py test` is also safe: `manage.py` switches to `tests.settings` for `test`, and the `TEST_RUNNER` (`tests/django_db.py`, set in both `config/settings.py` and `tests/settings.py`) refuses to start unless every database is in-memory SQLite. No test ever reaches the shared PostgreSQL database. Run `uv run --locked python manage.py check` for Django. Release verification compares membership, outcomes and tracking coverage to retained data and checked-in baselines. [Verification commands](../../../documentation/ingestion/runbook.md) Nothing runs in CI yet. Adding pytest, Playwright or any other test dependency is a dependency change and goes through `backend-lead`.
 
 ## 1. Static checks, a minute
 
@@ -30,7 +30,7 @@ There is no linter or type checker configured. Do not report one as passing.
 
 - Do not create accounts, conversations or probe rows there unless the test is specifically about the shared database, and remove every one you create. Prefix throwaway names (`qa-<date>-...`) so one filter finds them all.
 - `scripts/db_smoke` is the sanctioned connectivity check: `uv run --locked python -m scripts.db_smoke setup-demo-<name>` writes one `auth_group` row and reads it back; add `--read-only` to read without writing.
-- **`manage.py test` creates a separate `test_<name>` database on the same server and drops it afterwards.** It does not touch the team's tables. Whether the shared development role has permission to create a database has not been verified. The first time you run the suite, read the first lines of output: if creation is refused, stop and report it to `devops-engineer`; do not work around it with `--keepdb` against the real database name or by editing settings.
+- **Tests never run against PostgreSQL.** The suite's settings swap in in-memory SQLite, and Django tests refuse to start on anything else. If a test run ever reports a PostgreSQL connection, a `test_` database being created, or `DATABASE_URL` being used, stop and report it to `backend-lead`; do not point the tests at the shared server, do not pass `--settings=config.settings`, and do not weaken the guard.
 - Never run `flush`, `migrate`, or `migrate <app> zero` against the shared database as part of testing.
 
 **DuckDB is a file.** Tests of statistics do not need the published snapshot and should not depend on it. Build a small fixture database in a temporary directory with the handful of rows the test needs, and open the real snapshot read-only only for a check that is about real data.
@@ -50,12 +50,13 @@ When checking an answer in the running app, recompute it yourself from the same 
 ## 4. Unit and module tests
 
 ```
-uv run --locked python manage.py test                 # everything
-uv run --locked python manage.py test <app>.tests     # one app
-uv run --locked python manage.py test <dotted.path.TestCase.test_name>
+uv run --locked python -m unittest discover                       # everything
+uv run --locked python -m unittest tests.test_accounts            # one module
+uv run --locked python -m unittest tests.test_accounts.<TestCase>.<test_name>
+uv run --locked python manage.py test                             # also safe, same in-memory database
 ```
 
-Ingestion regressions live in `tests/` and exercise the public service and CLI. Cover verified results, invalid inputs, missing data and publication as applicable. A new behaviour gets a test beside it, including its refusal path (the wrong owner, the bad input, the missing data). For a focused probe, write a temporary test file, run it, then delete it and confirm `git status --short` is clean. Do not leave probes behind.
+All tests live in `tests/`: account tests in `tests/test_accounts.py`, ingestion and HTTP regressions beside them. A test that needs Django's database uses the shared setup helper in `tests/django_db.py` rather than building its own. Ingestion regressions exercise the public service and CLI. Cover verified results, invalid inputs, missing data and publication as applicable. A new behaviour gets a test beside it, including its refusal path (the wrong owner, the bad input, the missing data). For a focused probe, write a temporary test file, run it, then delete it and confirm `git status --short` is clean. Do not leave probes behind.
 
 External services are never called from a test. The LLM, the live-score provider and `pybaseballstats` are replaced with test doubles that return fixed responses, including a timeout and an error (MOD-05 and INT-03 are written this way).
 
@@ -65,7 +66,7 @@ External services are never called from a test. The LLM, the live-score provider
 uv run --locked python manage.py runserver
 ```
 
-It listens on `http://127.0.0.1:8000`. Wait for the "Starting development server" line, then `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/admin/` should print `302` (a redirect to the admin login) on today's code. A missing table error after a pull means a merged migration has not been applied to the shared database; that is not a bug in the branch, and the fix is the migration owner's.
+It listens on `http://127.0.0.1:8000`. Wait for the "Starting development server" line, then `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/admin/` should print `302` (a redirect to the admin login), and with the account pages in place `/` prints `200` signed out (the welcome page) and `/dashboard/` prints `302` (a redirect to `/login/`). A missing table error after a pull means a merged migration has not been applied to the shared database; that is not a bug in the branch, and the fix is the migration owner's.
 
 ## 6. In the browser
 

@@ -5,18 +5,24 @@ description: "The front end rules for BatLab, with the reasons: build each scree
 
 # Front end conventions
 
-Rules for everything a user sees, each with why it exists. Sources are the Prototype, the User Manual, the Design Specification's site map and the Requirements Specification, read on 2026-12-02.
+Rules for everything a user sees, each with why it exists. Sources are the Prototype, the User Manual, the Design Specification's site map and the Requirements Specification, read on 2026-12-02, and the code on the `feature/auth-signup-login-logout` branch, read on 2026-12-05.
 
 ## Where things stand
 
-**There is no front end code on `main`.** No templates directory, no static files, no JavaScript, no `package.json`. `TEMPLATES` in the settings has `APP_DIRS: True` and an empty `DIRS`; `STATIC_URL` is `static/`. The documents say the interface is JavaScript running in the browser, served by Django, and that Node.js is optional tooling. They do not say whether pages are server-rendered templates with JavaScript added, or a JavaScript application calling JSON endpoints, or which library draws charts.
+**The first front end code is the account pages** (branch `feature/auth-signup-login-logout`; it is on `main` once that pull request merges). It sets the pattern, **chosen in that pull request and pending team confirmation**:
 
-So the first front end pull request sets the pattern. Before it does, `frontend-lead` gets the choice in front of the team (through `architect` if it is contested), and `docs-writer` records the answer here. Until then, do not introduce a framework, a build step or a CSS library on your own. If the team adds npm tooling, the setup guide already says how: record the exact Node version, commit `package-lock.json`, install with `npm ci`.
+- **Server-rendered Django templates**, no JavaScript, no framework, no build step, no CDN. `templates/base.html` (the frame and sidebar), `templates/welcome.html`, `templates/dashboard.html`, `templates/form_fields.html` (shared field and error markup), and the account pages in `accounts/templates/accounts/` (`signup.html`, `login.html`, `logout_confirm.html`). `TEMPLATES["DIRS"]` is `templates/`.
+- **One plain stylesheet**, `static/css/site.css`, found through `STATICFILES_DIRS`. System fonts only.
+- **Colours are CSS variables in `:root`** at the top of `site.css`, sampled from the Prototype renders of H01, H04, H07 and H42 (`--sidebar`, `--gold`, `--page`, `--ink`, `--muted`, `--error` and the rest). Use a variable; do not type a new hex value into a rule. A new colour is a new variable with the figure it was sampled from.
+- **The signed-in sidebar has only `Dashboard` and `Log out`**, with the account email above `Log out`. The other destinations in the left navigation (below) are added only when their feature is built.
+- **Scope rule: a page exists only when its feature is built.** No placeholder pages, no "coming soon" links, no dead navigation entries.
+
+Still do not add a framework, a build step, a JavaScript library or a CSS library on your own; that is a team decision through `frontend-lead` (and `architect` if it is contested). If the team adds npm tooling, the setup guide already says how: record the exact Node version, commit `package-lock.json`, install with `npm ci`. Which library draws charts is not decided.
 
 ## The design reference
 
 - **The Figma prototype is the design.** The Prototype document in `documentation/` shows every screen as a numbered figure (H for the screen walk-through, V for the comparison flow, T for the technical boards). A task names the figure it implements.
-- **Use the prototype's labels word for word:** `Log In`, `Create Account`, `Start a Conversation`, `New conversation`, `Send`, `Run Simulation`, `Run season simulation`, `Edit matchup`, `Change inputs`, `Change matchup`, `Refresh Scores`, `Player results`, `Team results`, `League leaders`, `Filters`, `Apply filters`, `Compare players`, `Compare teams`, `Change players`, `League benchmark`, `Open analysis`, `Ask in Chat`, `Return to table`, `Close details`, `Back to conversation`, `Cancel`, `Log Out`, `Retry`, `Revise Matchup`, `Try Again`. The User Manual and the acceptance tests are written against these words; a reworded button makes both wrong. The screen-by-screen list is in `baseball-overview/references/product-reference.md`.
+- **Use the prototype's labels word for word:** `Log In`, `Create Account`, `Start a Conversation`, `New conversation`, `Send`, `Run Simulation`, `Run season simulation`, `Edit matchup`, `Change inputs`, `Change matchup`, `Refresh Scores`, `Player results`, `Team results`, `League leaders`, `Filters`, `Apply filters`, `Compare players`, `Compare teams`, `Change players`, `League benchmark`, `Open analysis`, `Ask in Chat`, `Return to table`, `Close details`, `Back to conversation`, `Cancel`, `Log Out` (the H42 confirm button; the sidebar link is `Log out` in lower case, as in H07 and H42), `Retry`, `Revise Matchup`, `Try Again`. The User Manual and the acceptance tests are written against these words; a reworded button makes both wrong. The screen-by-screen list is in `baseball-overview/references/product-reference.md`.
 - **Three labels are not settled, so ask before building them:** the details control (`Show Details` or `Calculation details`), the chart control (`Show chart` or `View Chart`), and the capitalisation of `Save profile`. Whichever is chosen is used on every screen.
 - **The numbers in the prototype are illustrative.** Never copy one into a template, a fixture shown to users or a placeholder that could be mistaken for data.
 - A screen or state the prototype does not show is a design question for `frontend-lead`, not a place to improvise.
@@ -67,7 +73,7 @@ The requirements say a failed request, missing statistics or unavailable data mu
 ## Compatibility and layout
 
 - Desktop Chrome and Firefox are the browsers the requirements name. Check both when layout or JavaScript behaviour is new.
-- The left navigation is the application's frame: Simulations, Live Games, Statistics Organization, Chat Interface, History, Settings, with the account name and `Log Out` near the bottom. Add a destination only with `frontend-lead`.
+- The left navigation is the application's frame. The design has Simulations, Live Games, Statistics Organization, Chat Interface, History, Settings, with the account name and `Log out` near the bottom. Built so far (`templates/base.html`): `Dashboard` only, then the account email and a `Log out` link to the H42 confirmation page, whose button is `Log Out`. Add a destination when its feature is built, and only with `frontend-lead`.
 - Tables need to stay readable at a laptop width; let a wide table scroll inside its own container rather than widening the page.
 
 ## Performance

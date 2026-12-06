@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Log In | Baseball Analysis{% endblock %}
+{% block breadcrumb %}<p class="breadcrumb">Welcome</p>{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>Log In</h1>
+    <p class="subtext">Explore baseball through data.</p>
+  </div>
+  <form method="post" action="{% url 'login' %}" novalidate>
+    {% csrf_token %}
+    {% include "form_fields.html" %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <div class="actions">
+      <button type="submit" class="button primary">Log In</button>
+      <a class="button" href="{% url 'signup' %}">Create Account</a>
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Baseball Analysis{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside class="sidebar">
+    <p class="brand">Baseball Analysis</p>
+    <p class="brand-tag">Research Workspace</p>
+    {% block sidebar %}
+      {% if user.is_authenticated %}
+        {% with current=request.resolver_match.url_name %}
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="{% url 'dashboard' %}"{% if current == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a></li>
+          </ul>
+        </nav>
+        <div class="account">
+          <p class="account-email">{{ user.email }}</p>
+          <a href="{% url 'logout' %}"{% if current == 'logout' %} aria-current="page"{% endif %}>Log out</a>
+        </div>
+        {% endwith %}
+      {% else %}
+        <p class="sidebar-intro">Baseball questions.<br>Clear answers.</p>
+      {% endif %}
+    {% endblock %}
+  </aside>
+  <main id="main">
+    <div class="content">
+      {% block breadcrumb %}{% endblock %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</body>
+</html>

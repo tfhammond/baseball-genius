@@ -5,7 +5,7 @@ description: "The state and shape of the BatLab project: what is built versus on
 
 # The project: state, plan, constraints, decisions
 
-Knowledge, read on 2026-12-02 from the documents in `documentation/` and from the repository itself. When this skill and the code disagree about what exists, the code is right and this skill is stale; tell `docs-writer`.
+Knowledge, read on 2026-12-02 from the documents in `documentation/` and from the repository itself. "What exists", "Chosen, pending team confirmation" and "Not decided" were re-read on 2026-12-05 against the `feature/auth-signup-login-logout` branch. When this skill and the code disagree about what exists, the code is right and this skill is stale; tell `docs-writer`.
 
 ## What it is, in one line
 
@@ -20,8 +20,9 @@ A senior project (CECS 491A, Senior Project I) by a team of five: a web applicat
 | DuckDB builds, publication, adoption and rollback | `python -m ingestion --help` |
 | Statistical queries, research and saved evidence | `ingestion/queries/` |
 | Offline tests and release verification | `tests/`, `ingestion/reports/` |
+| Accounts: welcome page, signup, login and logout by email, a minimal dashboard (heading and email) | `accounts/`, `templates/`, `static/css/site.css` |
 
-The conversation agent, product screens and simulations remain planned. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
+The accounts row is on the `feature/auth-signup-login-logout` branch as of 2026-12-05 and is on `main` once that pull request merges. Of the phase 1 work plan it covers Django auth for signup, login and logout (F3 to 5) and the account screens (F4 / UC 1 to 2); the health endpoint, search, glossary, navigation beyond the dashboard and the New Conversation screen are still designed only. The conversation agent, the other product screens and simulations remain planned. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
 
 ## The plan
 
@@ -63,6 +64,18 @@ The dependencies inside it: the search endpoint needs the name lookup; the accou
 - **Dependencies change as a pair:** `pyproject.toml` and `uv.lock` together.
 - **Design reference:** the Figma prototype. Planned architecture: the Design Specification's class diagram and site map.
 - **Supported browsers:** desktop Chrome and Firefox are the ones named.
+
+## Chosen, pending team confirmation
+
+Chosen by the authors of the accounts pull request (`feature/auth-signup-login-logout`, 2026-12-05), not yet agreed by the team. Treat them as the current pattern, and raise a disagreement with the product manager rather than changing them in passing.
+
+- **Login by email.** The built-in Django `User`, with the lowercased email stored as both username and email. Answers the use case 2 versus entity-relationship diagram question below for now.
+- **Server-rendered Django templates plus one plain CSS file** (`static/css/site.css`), no JavaScript, no framework, no build step. The JSON adapter at `/api/stats/` stays for the statistical tools. Details in `frontend-conventions`.
+- **Pages only when their feature is built:** no placeholders; the signed-in sidebar has `Dashboard` and `Log out` only.
+- **Signup reveals that an email is already registered**, an accepted trade-off for a clear message.
+- **No login rate limiting yet.** `security-auditor` must review it before any public deployment.
+- **No password reset and no email verification yet.**
+- **Tests run on in-memory SQLite** through `tests/settings.py`, never against the shared PostgreSQL database; the command is `python -m unittest discover` (see `testing-playbook`).
 
 ## Constraints every plan is checked against
 
@@ -115,14 +128,14 @@ Ask the team; do not assume.
 - The web host, and whether there will be a staging environment (the Test Specification assumes one).
 - The simulation and prediction models.
 - Scope of future data expansion. The active snapshot advertises its supported methods and metrics through `describe_capabilities`.
-- How the browser talks to Django (JSON endpoints, server-rendered templates, or both) and whether any JavaScript framework or build step is used.
-- A test runner and layout (Django's own or pytest), a linter, a formatter, CI.
+- How the browser talks to Django: provisionally server-rendered templates with no framework or build step (see "Chosen, pending team confirmation"); whether JavaScript or JSON endpoints join them for chat and tables is open, as is the chart library.
+- A linter, a formatter, CI. (The test runner is provisionally `unittest discover` on in-memory SQLite.)
 - Who may merge a pull request, and whether a review is required first.
 - The calendar date of week 1.
 
 The Requirements Specification lists its own open issues, use case by use case. The ones that block design work:
 
-- **Accounts:** the required registration fields, the password policy, email verification, session duration, account recovery, login rate limiting.
+- **Accounts:** the password policy beyond Django's default validators, session duration, and when email verification, account recovery and login rate limiting are built. (Registration fields are provisionally Email, Password, Confirm password.)
 - **Conversations:** whether a signed-out user can hold a temporary conversation at all, and whether an empty conversation is saved.
 - **Coverage:** which terms the help covers and whether explanations include formulas; which player and team statistics and which splits are supported; supported date formats and what to do with an incomplete range; how to handle players with the same or an ambiguous name.
 - **Results:** how much league-wide data one response shows; the maximum rows and columns of a table; whether column reordering and multi-column sort exist; which chart types exist and whether the user picks; when a table or a chart is the better form.
@@ -142,7 +155,7 @@ The Requirements Specification lists its own open issues, use case by use case. 
 - **The data model.** The entity-relationship diagram draws application and baseball tables as one schema with foreign keys between them, while the decided architecture splits them across PostgreSQL and DuckDB. It stores statistics as JSON per player per game, which cannot express a within-game split such as pitcher handedness, while the work plan builds pitch-level tables that can. It draws its own `user` table with a password hash, while the work plan uses Django auth. Identifiers are UUID in the class diagram and `varchar(8)` in the entity-relationship diagram. Details in `baseball-analysis-guide/references/design-reference.md`.
 - **Response times.** Comparisons and reopening a conversation are given 1 to 2 seconds in their use cases, while the single-subject answers they are built from are given 5 and 10 seconds, and the general requirement gives an ordinary AI answer 10.
 - **Simulation wording.** Use case 14 says a basic simulation is shown "as a prediction"; the functional requirement and the Prototype call it a simulation and keep predictions as a separate feature.
-- **Login identifier.** Use case 2 and the User Manual log in with email and password; the entity-relationship diagram also has a username.
+- **Login identifier.** Use case 2 and the User Manual log in with email and password; the entity-relationship diagram also has a username. The accounts branch follows use case 2 (email stored as the username), pending team confirmation.
 
 Quote both sides when one of these matters to a task, and record the team's answer in the product manager's memory.
 

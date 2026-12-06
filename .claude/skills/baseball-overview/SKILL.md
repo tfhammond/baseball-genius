@@ -7,7 +7,7 @@ description: "Everything about what BatLab is, who it is for, what it promises, 
 
 This skill is knowledge, not instructions. Every fact here was read from the documents in `documentation/` on 2026-12-02 (Requirements Specification 1.0, Design Specification 1.0, Feature List, Prototype 1.0, User Manual 1.0, the project pitch). For the full feature list and the screen-by-screen wording, open `references/product-reference.md`. For what each of the 24 use cases must do when it fails, its response-time target and what it leaves open, open `references/use-cases.md`.
 
-**Almost all of this is a plan.** As of 2026-12-02 the code on `main` is a Django skeleton with a database smoke test. When you describe a feature, say whether it is built or designed. `baseball-project` tracks which.
+**Almost all of this is a plan.** As of 2026-12-05 the code holds the ingestion pipeline, the statistical query tools and, on the `feature/auth-signup-login-logout` branch, the welcome page, signup, login, logout and a minimal dashboard. Every other screen below is designed only. When you describe a feature, say whether it is built or designed. `baseball-project` tracks which.
 
 Two rules when writing anything about the product: **no em dashes**, and **never invent a statistic, a user count, a benchmark or a claim**. Sample numbers are labelled illustrative, the way the Prototype labels its own.
 

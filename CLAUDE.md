@@ -2,7 +2,7 @@
 
 A web application for asking baseball statistics questions in plain language and getting answers computed from real data, with the working shown. A five-person senior project, built in four phases. The Python package is `batlab`. The original specifications refer to BatLab as Baseball Analysis or Baseball AI Analyst.
 
-This checkout includes the historical ingestion pipeline, statistical query tools, evidence store and Django adapters. The conversation agent and product screens remain planned. **Most of the product is still a design**: the specifications in `documentation/` describe what is to be built. Always say which one you are describing, the code or the design. [Ingestion guide](ingestion/README.md)
+This checkout includes the historical ingestion pipeline, statistical query tools, evidence store and Django adapters. The account pages (welcome, signup, login, logout, a minimal dashboard) are server-rendered templates in `accounts/` and `templates/`. The conversation agent and the other product screens remain planned. **Most of the product is still a design**: the specifications in `documentation/` describe what is to be built. Always say which one you are describing, the code or the design. [Ingestion guide](ingestion/README.md)
 
 ## Before anything else
 
@@ -37,7 +37,7 @@ uv sync --locked                                        # install the locked env
 uv run --locked python manage.py check                  # Django system check
 uv run --locked python manage.py migrate --check        # are migrations pending? (read-only)
 uv run --locked python manage.py makemigrations --check --dry-run   # model changed without a migration?
-uv run --locked python -m unittest discover             # offline ingestion and HTTP tests
+uv run --locked python -m unittest discover             # all tests, on in-memory SQLite (never the shared database)
 uv run --locked python manage.py runserver              # http://127.0.0.1:8000
 uv run --locked python -m scripts.db_smoke setup-demo-<name> --read-only   # database connectivity
 ```
@@ -46,10 +46,12 @@ uv run --locked python -m scripts.db_smoke setup-demo-<name> --read-only   # dat
 
 ## The stack
 
-Python 3.12, Django 5.2, psycopg 3, django-environ and uv. PostgreSQL holds application records. The ingestion package builds read-only DuckDB snapshots from Retrosheet, Lahman, Chadwick, MLB and Baseball Savant. Savant acquisition uses PyPI `pybaseballstats==0.6.5` in the optional `ingest` group. Django exposes session-authenticated query tools. The browser interface and conversation model are planned.
+Python 3.12, Django 5.2, psycopg 3, django-environ and uv. PostgreSQL holds application records. The ingestion package builds read-only DuckDB snapshots from Retrosheet, Lahman, Chadwick, MLB and Baseball Savant. Savant acquisition uses PyPI `pybaseballstats==0.6.5` in the optional `ingest` group. Django exposes session-authenticated query tools and the account pages (server-rendered templates, one stylesheet in `static/css/site.css`, no JavaScript). The rest of the browser interface and the conversation model are planned.
 
 ```
 config/           Django project (settings, urls)
+accounts/         signup, login, logout, welcome and dashboard
+templates/        site templates; static/css/site.css is the one stylesheet
 scripts/          db_smoke.py
 ingestion/        acquisition, database builds, statistical tools and verification
 tests/            offline ingestion and HTTP tests
