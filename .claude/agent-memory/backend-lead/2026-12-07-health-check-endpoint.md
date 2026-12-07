@@ -28,3 +28,17 @@ check clean; makemigrations no changes; `unittest discover` 101 OK; `manage.py t
 - No timeout on the database check beyond the driver's connect timeout; a hung database makes the probe hang. Consider `connect_timeout` in the URL when hosting is chosen (devops-engineer).
 - A host's health checker may send an IP as Host; `ALLOWED_HOSTS` would then give 400. Hosting decision, not this ticket.
 - Team to confirm the shape (pending, listed in baseball-project).
+
+## Follow-up, same day: pr-reviewer fixes (asked by the main session for Elisha)
+
+pr-reviewer found no blockers on fae7064. Fixed on the same branch:
+
+- `connect_timeout` 10 seconds added to PostgreSQL `OPTIONS` in `config/settings.py` with `setdefault`, so a value in `DATABASE_URL` wins and `tests/settings.py` (which replaces `DATABASES`) is unaffected. Applies to every request. Test reads it from `config.settings`.
+- Snapshot `ok` now means active, published, present and non-empty; contents not verified. 0-byte case tested.
+- Locked catalog (`sqlite3.OperationalError` containing "locked") logs a WARNING with no traceback; other failures keep ERROR with traceback. `CATALOG_TIMEOUT` is a module constant so the test can shorten the wait.
+- Read-only tests: catalog SHA-256 and directory listing unchanged after a probe, no journal file; `duckdb.connect` patched to raise and the check still says ok; active id `../x` gives unavailable via `identifier()`.
+- Fixture inserts into `versions` by named columns.
+- One-line comment in `config/health.py` points at `snapshots.open_version`, whose lookup it mirrors without the catalog writes.
+- Left as documented pre-deploy items in `baseball-project` (next to the login rate limit): one Neon connection per anonymous probe with no rate limit (`CONN_MAX_AGE`, rate limiting for devops-engineer and security-auditor), and `ALLOWED_HOSTS` 400 for IP Host headers.
+
+Result: check clean, makemigrations no changes, unittest discover 107 OK, manage.py test 107 OK (skipped=1). Still open: a real Neon failure path not exercised.

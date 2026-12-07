@@ -5,9 +5,11 @@ the real local snapshot: every snapshot case builds its own catalog in a
 temporary directory.
 """
 
+import hashlib
+import sqlite3
 import tempfile
-from contextlib import contextmanager
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
@@ -30,17 +32,27 @@ def broken_database(exc=None):
         yield
 
 
-def publish_fixture_snapshot(root, *, published=1, with_file=True):
-    """Write a catalog in `root` naming one active snapshot, the way adopt leaves it."""
+def publish_fixture_snapshot(root, *, published=1, with_file=True, contents=b"fixture, not a real DuckDB file"):
+    """Write a catalog in `root` naming one active snapshot, the way adopt leaves it.
+
+    The snapshot file is placeholder bytes: the check only looks at presence and size.
+    """
     version = uuid.uuid4().hex
     with control(root) as db:
-        db.execute("insert into versions values(?,?,?,?)", (version, 0, "0" * 64, published))
+        db.execute(
+            "insert into versions(id, base, checksum, published) values(?,?,?,?)",
+            (version, 0, "0" * 64, published),
+        )
         db.execute("update active set generation=1, id=?", (version,))
     if with_file:
         path = path_for(root, version)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(b"")
+        path.write_bytes(contents)
     return version
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 class HealthCase(TestCase):
@@ -94,6 +106,33 @@ class Healthy(HealthCase):
     def test_works_with_debug_off(self):
         with self.settings(DEBUG=False):
             self.assertEqual(self.client.get("/health/").status_code, 200)
+
+
+class ReadOnly(HealthCase):
+    """The snapshot check must not change the catalog or open the DuckDB file."""
+
+    def test_catalog_bytes_unchanged_and_no_journal_left(self):
+        publish_fixture_snapshot(self.root)
+        catalog = self.root / "catalog.sqlite3"
+        before = digest(catalog)
+        listing = sorted(p.name for p in self.root.iterdir())
+        self.assertEqual(self.client.get("/health/").status_code, 200)
+        self.assertEqual(digest(catalog), before)
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), listing)
+        self.assertFalse(any(self.root.glob("catalog.sqlite3-*")))
+
+    def test_duckdb_is_never_opened(self):
+        publish_fixture_snapshot(self.root)
+        with patch("duckdb.connect", side_effect=AssertionError("DuckDB opened")):
+            response = self.client.get("/health/")
+        self.assertEqual(response.json()["checks"]["statistics_snapshot"], "ok")
+
+
+class DatabaseSettings(TestCase):
+    def test_project_settings_set_a_connect_timeout(self):
+        from config import settings as project
+
+        self.assertEqual(project.DATABASES["default"]["OPTIONS"]["connect_timeout"], 10)
 
 
 class Methods(HealthCase):
@@ -175,6 +214,34 @@ class SnapshotUnavailable(HealthCase):
     def test_published_snapshot_file_missing(self):
         publish_fixture_snapshot(self.root, with_file=False)
         self.assert_degraded()
+
+    def test_empty_snapshot_file(self):
+        publish_fixture_snapshot(self.root, contents=b"")
+        self.assert_degraded()
+
+    def test_active_id_that_is_a_path_is_rejected(self):
+        with control(self.root) as db:
+            db.execute(
+                "insert into versions(id, base, checksum, published) values(?,?,?,?)",
+                ("../x", 0, "0" * 64, 1),
+            )
+            db.execute("update active set generation=1, id=?", ("../x",))
+        with self.assertLogs("config.health", level="ERROR"):
+            response = self.assert_degraded()
+        self.assertNotIn("../x", response.content.decode())
+
+    def test_locked_catalog_is_a_warning_without_traceback(self):
+        publish_fixture_snapshot(self.root)
+        holder = sqlite3.connect(self.root / "catalog.sqlite3")
+        self.addCleanup(holder.close)
+        holder.execute("begin exclusive")
+        self.addCleanup(holder.rollback)
+        with patch("config.health.CATALOG_TIMEOUT", 0.05):
+            with self.assertLogs("config.health", level="WARNING") as logs:
+                self.assert_degraded()
+        self.assertEqual([r.levelname for r in logs.records], ["WARNING"])
+        self.assertIn("locked", logs.output[0])
+        self.assertIsNone(logs.records[0].exc_info)
 
     def test_unreadable_catalog_is_logged_not_shown(self):
         (self.root / "catalog.sqlite3").write_bytes(b"not a sqlite database")
