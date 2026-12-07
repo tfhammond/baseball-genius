@@ -16,9 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
+from config.health import health
 from ingestion.queries.http import dispatch
 
 urlpatterns = [
+    path("health/", health, name="health"),
     path("api/stats/<str:operation>/", dispatch),
     path('admin/', admin.site.urls),
     path("", include("accounts.urls")),

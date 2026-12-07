@@ -25,7 +25,7 @@ tests/             offline suite; tests/settings.py swaps in in-memory SQLite
 data/local/        local data root, ignored by git
 ```
 
-Django exposes administration, session-authenticated statistical operations at `/api/stats/<operation>/`, and the account pages from `accounts/urls.py` (branch `feature/auth-signup-login-logout` as of 2026-12-05).
+Django exposes administration, session-authenticated statistical operations at `/api/stats/<operation>/`, an unauthenticated health check at `/health/` (`config/health.py`), and the account pages from `accounts/urls.py` (branch `feature/auth-signup-login-logout` as of 2026-12-05).
 
 ## Accounts
 
@@ -119,7 +119,7 @@ Conversations, analysis results, history and preferences belong to a user. Every
 
 ## Views and endpoints
 
-The authenticated JSON adapter at `/api/stats/<operation>/` uses sessions and CSRF protection. Invalid requests return HTTP 400. Missing data and worker timeouts have structured analysis and delivery states. For this and any later endpoint: CSRF protection stays on for state-changing requests, login is required where the feature needs an account, and errors return an understandable message and never a stack trace or a made-up result. The health endpoint in the work plan returns without touching anything slow.
+The authenticated JSON adapter at `/api/stats/<operation>/` uses sessions and CSRF protection. Invalid requests return HTTP 400. Missing data and worker timeouts have structured analysis and delivery states. For this and any later endpoint: CSRF protection stays on for state-changing requests, login is required where the feature needs an account, and errors return an understandable message and never a stack trace or a made-up result. `GET /health/` (`config/health.py`, branch `feature/health-check-endpoint`, 2026-12-07) is the one unauthenticated JSON endpoint: GET and HEAD only, CSRF-exempt because it changes nothing, one `SELECT 1` and a read-only look at the ingestion catalog (`mode=ro`, the DuckDB file is neither opened nor hashed). It must never read `request.session` or `request.user`, because that would write session rows to the shared database on every probe. 503 means the database check failed; 200 `degraded` means no usable statistics snapshot. Shape and reasons are in `baseball-project` under "Chosen, pending team confirmation".
 
 ## When something fails after a pull
 
