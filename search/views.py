@@ -11,6 +11,8 @@ The contract is written out for the front end in the "Search API" section of
 .claude/skills/backend-conventions/SKILL.md.
 """
 
+import logging
+import sqlite3
 import unicodedata
 
 import duckdb
@@ -33,7 +35,11 @@ UNAVAILABLE = {
     "missing_dataset": "Search is unavailable because the active snapshot does not include the player or team names.",
     "timed_out": "The search took too long and was stopped. Try again.",
     "cancelled": "The search was stopped before it finished. Try again.",
+    "memory_budget": "The search ran out of memory and was stopped. Try again with more of the name.",
+    "query_failed": "Search could not read the statistics data. Try again.",
 }
+logger = logging.getLogger(__name__)
+
 UNAVAILABLE_DEFAULT = "Search is unavailable right now. Try again."
 
 
@@ -76,13 +82,13 @@ def parse(params):
     return q, kind or None, limit
 
 
-def unavailable(q, kind, reasons):
+def unavailable(q, kind, reasons, delivery="completed"):
     """The /api/stats/ convention: HTTP 200, analysis "unavailable", with reasons."""
     reasons = list(reasons) or ["unavailable"]
     return JsonResponse(
         {
             "status": "unavailable",
-            "delivery": "completed",
+            "delivery": delivery,
             "analysis": "unavailable",
             "reasons": reasons,
             "message": UNAVAILABLE.get(reasons[0], UNAVAILABLE_DEFAULT),
@@ -96,7 +102,7 @@ def unavailable(q, kind, reasons):
 def search(request):
     if request.method != "GET":
         response = JsonResponse(
-            {"status": "invalid", "field": None, "message": "Use GET to search."},
+            {"status": "invalid", "message": "Use GET to search."},
             status=405,
         )
         response["Allow"] = "GET"
@@ -123,12 +129,17 @@ def search(request):
     )
     try:
         found = search_subjects(service, q, kind=kind, limit=limit)
-    except duckdb.Error:
-        return unavailable(q, kind, ["query_failed"])
+    except (duckdb.Error, sqlite3.Error, OSError):
+        # The snapshot file or the local catalog could not be read. Logged here
+        # with its detail; the user gets a plain message and no stack trace.
+        logger.exception("search could not read the snapshot or catalog")
+        return unavailable(q, kind, ["query_failed"], delivery="failed")
     if "matches" not in found:
-        # The service reports a missing snapshot, a timeout or a missing
-        # table as a dict of reasons instead of matches.
-        return unavailable(q, kind, found.get("reasons", []))
+        # The service reports a missing snapshot, a timeout, a memory stop or
+        # a missing table as a dict of reasons instead of matches.
+        return unavailable(
+            q, kind, found.get("reasons", []), found.get("delivery", "completed")
+        )
 
     matches = found["matches"]
     for match in matches:

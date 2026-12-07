@@ -9,6 +9,7 @@ folder.
 """
 
 import json
+import sqlite3
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
@@ -18,7 +19,7 @@ from tests.django_db import setUpModule, tearDownModule  # noqa: F401  (unittest
 
 import duckdb  # noqa: E402
 from django.contrib.auth import get_user_model  # noqa: E402
-from django.test import TestCase  # noqa: E402
+from django.test import Client, TestCase  # noqa: E402
 
 from ingestion.queries.search import search_subjects  # noqa: E402
 from ingestion.queries.service import Service  # noqa: E402
@@ -34,7 +35,8 @@ insert into core.people values
   ('jonesch02', 'Chris', 'Jones', 'Christopher Lee', '2000-04-01', '2001-09-30'),
   ('jonesan01', 'Andy', 'Jones', 'Andrew', '2010-04-01', '2012-09-30'),
   ('penaca01', 'Carlos', 'Peña', 'Carlos Felipe', '2001-04-01', '2014-09-30'),
-  ('fosteru01', 'Rube', 'Foster', 'Andrew', '1920-04-01', '1926-09-30');
+  ('fosteru01', 'Rube', 'Foster', 'Andrew', '1920-04-01', '1926-09-30'),
+  ('delarru01', 'Rubby', 'De La Rosa', 'Rubby', '2012-04-01', '2020-09-30');
 create table core.team_seasons(yearID int, teamID varchar, name varchar);
 insert into core.team_seasons values
   (2004, 'ANA', 'Anaheim Angels'),
@@ -89,6 +91,43 @@ class SearchSubjects(TestCase):
         self.assertEqual(ranks, sorted(ranks, key=["exact", "word_start", "partial"].index))
         self.assertEqual(found[0]["match"], "word_start")
 
+    def test_player_rank_rules(self):
+        def rank(text):
+            return {m["id"]: m["match"] for m in search_subjects(self.service, text)["matches"]}
+
+        # exact: first, last, full or given name, or the ID, folded.
+        self.assertEqual(rank("chris"), {"jonesch01": "exact", "jonesch02": "exact"})
+        self.assertEqual(rank("de la rosa"), {"delarru01": "exact"})
+        self.assertEqual(rank("SHOHEI OHTANI"), {"ohtansh01": "exact"})
+        self.assertEqual(rank("andrew"), {"jonesan01": "exact", "fosteru01": "exact"})
+        self.assertEqual(rank("OhtanSh01"), {"ohtansh01": "exact"})
+        # word_start: any word of the full name starts with the text.
+        self.assertEqual(rank("rosa"), {"delarru01": "word_start"})
+        self.assertEqual(rank("la ro"), {"delarru01": "word_start"})
+        self.assertEqual(rank("rub"), {"delarru01": "word_start", "fosteru01": "word_start"})
+        # partial: inside a word.
+        self.assertEqual(rank("osa"), {"delarru01": "partial"})
+
+    def test_team_fields_do_not_depend_on_the_search_text(self):
+        # LAA matched by its old name, its current name and its ID must look the same.
+        def laa(text):
+            found = search_subjects(self.service, text, kind="team")["matches"]
+            return [{k: m[k] for k in ("name", "names", "first_year", "last_year")}
+                    for m in found if m["id"] == "LAA"]
+
+        expected = [dict(
+            name="Los Angeles Angels",
+            names=["Los Angeles Angels", "Los Angeles Angels of Anaheim"],
+            first_year=2005,
+            last_year=2016,
+        )]
+        for text in ("of anaheim", "Los Angeles Angels of Anaheim", "los angeles angels", "LAA"):
+            with self.subTest(text=text):
+                self.assertEqual(laa(text), expected)
+        ranks = {m["id"]: m["match"] for m in
+                 search_subjects(self.service, "Los Angeles Angels of Anaheim")["matches"]}
+        self.assertEqual(ranks, {"LAA": "exact"})
+
     def test_team_is_one_row_per_team_id_with_all_its_names(self):
         found = search_subjects(self.service, "angels", kind="team")["matches"]
         self.assertEqual([m["id"] for m in found], ["ANA", "LAA"])
@@ -114,15 +153,18 @@ class SearchSubjects(TestCase):
     def test_sql_text_is_data(self):
         for text in ("x'; drop table core.people; --", "%", "_", "' or 1=1 --", "\\"):
             self.assertEqual(search_subjects(self.service, text)["matches"], [])
-        self.assertEqual(self.db.execute("select count(*) from core.people").fetchone()[0], 6)
+        self.assertEqual(self.db.execute("select count(*) from core.people").fetchone()[0], 7)
 
     def test_missing_name_tables_is_unavailable_not_empty(self):
         self.db.execute("drop table core.people")
         result = search_subjects(self.service, "jones", kind="player")
         self.assertEqual(result["analysis"], "unavailable")
         self.assertEqual(result["reasons"], ["missing_dataset"])
-        # Searching both kinds still works from the table that is there.
-        self.assertEqual(self.ids("angels"), ["ANA", "LAA"])
+        # Searching both kinds with one table missing is unavailable too, not a
+        # quiet search of the teams alone.
+        both = search_subjects(self.service, "angels")
+        self.assertEqual(both["reasons"], ["missing_dataset"])
+        self.assertEqual(self.ids("angels", kind="team"), ["ANA", "LAA"])
 
     def test_rejects_bad_arguments(self):
         for args in (("",), ("x" * 101,), (None,)):
@@ -259,13 +301,32 @@ class SearchEndpoint(TestCase):
                 response, body = self.get(q=q)
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(body["results"], [])
-        self.assertEqual(self.db.execute("select count(*) from core.people").fetchone()[0], 6)
+        self.assertEqual(self.db.execute("select count(*) from core.people").fetchone()[0], 7)
 
-    def test_post_is_405(self):
-        response = self.client.post("/api/search/", {"q": "jones"})
+    def test_post_without_csrf_token_is_django_403(self):
+        # CSRF protection stays on: Django refuses the POST before the view runs.
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        response = client.post("/api/search/", {"q": "jones"})
+        self.assertEqual(response.status_code, 403)
+
+    def test_post_with_csrf_token_is_405_json(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        # A well-formed token in both the cookie and the header passes CSRF.
+        token = "SearchCsrfToken0123456789abcdefg"
+        client.cookies["csrftoken"] = token
+        response = client.post("/api/search/", {"q": "jones"}, HTTP_X_CSRFTOKEN=token)
         self.assertEqual(response.status_code, 405)
         self.assertEqual(response["Allow"], "GET")
-        self.assertEqual(json.loads(response.content)["status"], "invalid")
+        self.assertEqual(
+            json.loads(response.content), {"status": "invalid", "message": "Use GET to search."}
+        )
+
+    def test_head_is_405(self):
+        response = self.client.head("/api/search/", {"q": "jones"})
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(response["Allow"], "GET")
 
     def test_per_user_data_is_not_cached_and_session_untouched(self):
         response, _ = self.get(q="jones")
@@ -273,13 +334,52 @@ class SearchEndpoint(TestCase):
         self.assertIn("private", response["Cache-Control"])
         self.assertNotIn("sessionid", response.cookies)
 
-    def test_timeout_is_reported_as_unavailable(self):
-        with patch.object(Service, "connection", side_effect=TimeoutError()):
-            response, body = self.get(q="jones")
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(body["status"], "unavailable")
-        self.assertEqual(body["reasons"], ["timed_out"])
-        self.assertNotIn("results", body)
+    def test_service_stops_pass_their_delivery_through(self):
+        for error, reason, delivery in (
+            (TimeoutError(), "timed_out", "timed_out"),
+            (duckdb.OutOfMemoryException("budget"), "memory_budget", "failed"),
+        ):
+            with self.subTest(reason=reason):
+                with patch.object(Service, "connection", side_effect=error):
+                    response, body = self.get(q="jones")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(body["status"], "unavailable")
+                self.assertEqual(body["reasons"], [reason])
+                self.assertEqual(body["delivery"], delivery)
+                self.assertTrue(body["message"])
+                self.assertNotIn("results", body)
+
+    def test_missing_name_table_is_unavailable(self):
+        self.db.execute("drop table core.people")
+        for params in ({"q": "jones", "type": "player"}, {"q": "angels"}):
+            with self.subTest(params=params):
+                response, body = self.get(**params)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(body["status"], "unavailable")
+                self.assertEqual(body["reasons"], ["missing_dataset"])
+                self.assertEqual(body["delivery"], "completed")
+                self.assertNotIn("results", body)
+        response, body = self.get(q="angels", type="team")
+        self.assertEqual(body["status"], "ok")
+
+    def test_read_errors_are_query_failed_not_a_500(self):
+        for error in (
+            sqlite3.OperationalError("database is locked"),
+            OSError("disk"),
+            duckdb.IOException("cannot open"),
+        ):
+            with self.subTest(error=type(error).__name__):
+                with (
+                    patch.object(Service, "connection", side_effect=error),
+                    self.assertLogs("search.views", "ERROR"),
+                ):
+                    response, body = self.get(q="jones")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response["Content-Type"], "application/json")
+                self.assertEqual(body["status"], "unavailable")
+                self.assertEqual(body["reasons"], ["query_failed"])
+                self.assertEqual(body["delivery"], "failed")
+                self.assertNotIn("database is locked", body["message"])
 
 
 class SearchWithoutSnapshot(TestCase):
@@ -299,3 +399,17 @@ class SearchWithoutSnapshot(TestCase):
         self.assertEqual(body["reasons"], ["snapshot_unavailable"])
         self.assertIn("no statistics snapshot", body["message"])
         self.assertNotIn("results", body)
+
+    def test_unreadable_catalog_is_query_failed(self):
+        # The real catalog code, given a folder where catalog.sqlite3 cannot be opened.
+        user = get_user_model().objects.create_user(
+            username="fan@example.com", email="fan@example.com", password="unused-pass-1"
+        )
+        self.client.force_login(user)
+        with tempfile.TemporaryDirectory() as folder, patch("search.views.ROOT", Path(folder)):
+            (Path(folder) / "catalog.sqlite3").mkdir()
+            with self.assertLogs("search.views", "ERROR"):
+                response = self.client.get("/api/search/", {"q": "jones"})
+        body = json.loads(response.content)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(body["reasons"], ["query_failed"])

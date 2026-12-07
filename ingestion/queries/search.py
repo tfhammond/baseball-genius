@@ -1,4 +1,4 @@
-"""Partial, case-insensitive player and team name search for a search box.
+"""Partial, case- and accent-insensitive player and team name search for a search box.
 
 Added beside `Service.resolve_subjects`, which keeps its exact-match behaviour
 for its own callers. This reads only `core.people` and `core.team_seasons` in
@@ -6,12 +6,23 @@ the active snapshot, read-only, through the service's own connection, timeout
 and unavailable reporting. The search text only ever reaches DuckDB as a bound
 parameter; the column expressions below are fixed strings chosen in code.
 
-Ranking: 0 exact (a player's full, last or given name or ID; a team's full
-name or ID), 1 word_start (a player's full, first or last name starts with the
-text; a team name or one of its words starts with it), 2 anywhere in the full
-name. A team is one row per teamID with every name it carried in the snapshot. Ties
-break on display name, then ID, so the same text on the same snapshot always
-returns the same rows in the same order. Accents and case are ignored.
+All comparisons fold case and accents on both sides. A subject is returned
+when the text appears anywhere in a player's full name ("first last") or in
+one of a team's names, or equals a player's given name or a player or team ID.
+Its rank is:
+
+- exact (0): a player's first, last, full or given name, or ID, equals the
+  text; a team's name in some season, or its ID, equals the text.
+- word_start (1): a word of the player's full name, or of a team's name in
+  some season, starts with the text ("rosa" in "De La Rosa").
+- partial (2): the text is elsewhere inside the name.
+
+A team is one row per teamID. Which rows match decides only whether and how
+the team ranks; its display name (the name in its latest season), `names`
+(every name it had in the snapshot) and first and last season always come from
+all of its rows, so they do not depend on the search text. Ties break on
+display name, then ID, so the same text on the same snapshot always returns
+the same rows in the same order.
 """
 
 from .coverage import column_names, relations
@@ -37,17 +48,19 @@ def _players(db):
     first, last = _fold("nameFirst"), _fold("nameLast")
     given = _fold("nameGiven") if "namegiven" in columns else "null"
     return f"""
+        with q as (select {_fold("?")} as t, lower(?) as raw)
         select 'player' as kind, playerID as id,
           nullif(concat_ws(' ', nameFirst, nameLast), '') as name,
           {_year(columns, "debut")} as first_year,
           {_year(columns, "finalGame")} as last_year,
           case
-            when {full} = t or lower(playerID) = lower(?) or {last} = t or {given} = t then 0
-            when starts_with({full}, t) or starts_with({first}, t) or starts_with({last}, t) then 1
+            when {first} = t or {last} = t or {full} = t or {given} = t
+              or lower(playerID) = raw then 0
+            when starts_with({full}, t) or contains({full}, ' ' || t) then 1
             else 2
           end as match_rank
-        from core.people, (select {_fold("?")} as t)
-        where contains({full}, t) or lower(playerID) = lower(?) or {given} = t
+        from core.people, q
+        where contains({full}, t) or {given} = t or lower(playerID) = raw
         order by match_rank, name nulls last, id
         limit ?
     """
@@ -56,19 +69,24 @@ def _players(db):
 def _teams():
     name = _fold("name")
     return f"""
-        select 'team' as kind, teamID as id,
-          arg_max(name, yearID) as name,
-          array_sort(list(distinct name) filter (where name is not null)) as names,
-          min(yearID) as first_year, max(yearID) as last_year,
-          min(case
-            when {name} = t or lower(teamID) = lower(?) then 0
-            when starts_with({name}, t) then 1
-            when contains({name}, ' ' || t) then 1
-            else 2
-          end) as match_rank
-        from core.team_seasons, (select {_fold("?")} as t)
-        where contains({name}, t) or lower(teamID) = lower(?)
-        group by teamID
+        with q as (select {_fold("?")} as t, lower(?) as raw),
+        hits as (
+          select teamID, min(case
+              when {name} = t or lower(teamID) = raw then 0
+              when starts_with({name}, t) or contains({name}, ' ' || t) then 1
+              else 2
+            end) as match_rank
+          from core.team_seasons, q
+          where contains({name}, t) or lower(teamID) = raw
+          group by teamID
+        )
+        select 'team' as kind, s.teamID as id,
+          arg_max(s.name, s.yearID) filter (where s.name is not null) as name,
+          array_sort(list(distinct s.name) filter (where s.name is not null)) as names,
+          min(s.yearID) as first_year, max(s.yearID) as last_year,
+          h.match_rank
+        from hits h join core.team_seasons s on s.teamID = h.teamID
+        group by s.teamID, h.match_rank
         order by match_rank, name nulls last, id
         limit ?
     """
@@ -91,8 +109,9 @@ def _search(service, text, kind, limit, snapshot_id):
         present = relations(db)
         wanted = [k for k in KINDS if kind in (None, k)]
         tables = {"player": "core.people", "team": "core.team_seasons"}
-        if not any(tables[k] in present for k in wanted):
-            # Searching a snapshot without the name tables is not an empty result.
+        if not all(tables[k] in present for k in wanted):
+            # A missing name table is not an empty result, and a search of both
+            # kinds that could only cover one is not a complete one.
             return dict(
                 delivery="completed",
                 analysis="unavailable",
@@ -100,12 +119,8 @@ def _search(service, text, kind, limit, snapshot_id):
             )
         rows, truncated = [], False
         for k in wanted:
-            if tables[k] not in present:
-                continue
-            if k == "player":
-                cursor = db.execute(_players(db), [text, text, text, limit + 1])
-            else:
-                cursor = db.execute(_teams(), [text, text, text, limit + 1])
+            sql = _players(db) if k == "player" else _teams()
+            cursor = db.execute(sql, [text, text, limit + 1])
             names = [d[0] for d in cursor.description]
             found = [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
             truncated = truncated or len(found) > limit
