@@ -19,13 +19,14 @@ uv.lock
 .env.example       DJANGO_SECRET_KEY, DJANGO_DEBUG, DATABASE_URL
 ingestion/         acquisition, database builds, queries and reports
 accounts/          signup, login, logout, welcome and dashboard views, forms, urls; no models
+search/            GET /api/search/ for the player and team search box; views, urls; no models
 templates/         site-wide templates: base.html, welcome.html, dashboard.html, form_fields.html
 static/css/        site.css, the one stylesheet (STATICFILES_DIRS)
 tests/             offline suite; tests/settings.py swaps in in-memory SQLite
 data/local/        local data root, ignored by git
 ```
 
-Django exposes administration, session-authenticated statistical operations at `/api/stats/<operation>/`, and the account pages from `accounts/urls.py` (branch `feature/auth-signup-login-logout` as of 2026-12-05).
+Django exposes administration, session-authenticated statistical operations at `/api/stats/<operation>/`, player and team search at `GET /api/search/` (`search/urls.py`, branch `feature/search-endpoint` as of 2026-12-07, contract below), and the account pages from `accounts/urls.py` (branch `feature/auth-signup-login-logout` as of 2026-12-05).
 
 ## Accounts
 
@@ -120,6 +121,46 @@ Conversations, analysis results, history and preferences belong to a user. Every
 ## Views and endpoints
 
 The authenticated JSON adapter at `/api/stats/<operation>/` uses sessions and CSRF protection. Invalid requests return HTTP 400. Missing data and worker timeouts have structured analysis and delivery states. For this and any later endpoint: CSRF protection stays on for state-changing requests, login is required where the feature needs an account, and errors return an understandable message and never a stack trace or a made-up result. The health endpoint in the work plan returns without touching anything slow.
+
+## Search API
+
+`GET /api/search/`, for the Statistics Organization search box (Prototype H18, "Find the numbers that matter.", with `Player results` and `Team results`). Built on `feature/search-endpoint` (SCRUM-120) for SCRUM-130; **chosen, pending team confirmation**. The view (`search/views.py`) is a thin wrapper over `search_subjects` in `ingestion/queries/search.py`, which sits beside the exact-match `resolve_subjects` and leaves it unchanged.
+
+**Request.** Query string only; any other parameter, or one given twice, is a 400.
+
+| Parameter | Rule |
+|---|---|
+| `q` | Required. Trimmed, then 2 to 100 characters, no control characters. Case and accents are ignored ("pena" finds "Peña"). |
+| `type` | Optional: `player` or `team`, lowercase. Left out or empty searches both. |
+| `limit` | Optional whole number 1 to 25, default 10. |
+
+**Matching.** Partial: the text can appear anywhere in a player's full name or a team's name; a player's ID or given name, or a team's ID, matches only exactly. Results are ranked `exact`, then `word_start` (a name or a word in it starts with the text), then `partial`; ties break on display name, then ID, so the same text on the same snapshot always gives the same list. A team is one result per Lahman `teamID`, carrying every name it had in the data.
+
+**Responses.** Every body has `status`; read it first.
+
+| HTTP | `status` | When | Other fields |
+|---|---|---|---|
+| 200 | `ok` | Search ran. No match is `results: []`, not an error. | `query`, `type` (`player`, `team` or `all`), `snapshot_id`, `ambiguous`, `truncated`, `results` |
+| 200 | `unavailable` | No snapshot is active, it lacks the name tables, or the search timed out. Same convention as `/api/stats/`. | `reasons` (`snapshot_unavailable`, `missing_dataset`, `timed_out`, `cancelled`, `query_failed`), `message`, `query`, `type`, `delivery`, `analysis`; **no `results`** |
+| 400 | `invalid` | Bad `q`, `type`, `limit` or an unknown parameter | `field`, `message` |
+| 401 | `unauthenticated` | Not logged in (JSON, never a redirect to `/login/`) | `error: "authentication_required"`, `message` |
+| 405 | `invalid` | Any method but GET | `message`; `Allow: GET` |
+
+Each item in `results`:
+
+| Field | Meaning |
+|---|---|
+| `kind` | `player` or `team` (group under `Player results` and `Team results`) |
+| `id` | Lahman `playerID` or `teamID`; the stable key to pass on |
+| `name` | Display name: a player's first and last name; a team's name in its latest season in the data. Can be `null` when the source has no name; show the `id` then. |
+| `names` | Every name the subject matched under, sorted (a team's past names) |
+| `first_year`, `last_year` | Players: debut and final game years from Lahman. Teams: first and last season in the snapshot. Either can be `null`. Identification only, not statistics. |
+| `match` | `exact`, `word_start` or `partial` |
+| `shares_name` | Another result of the same kind has the same `name`; show the years so the user can tell them apart |
+
+`ambiguous` is `true` when more than one subject matched (including when `truncated` hides the rest). The endpoint never picks one: the user chooses. `truncated` means more matches exist than `limit`. `message` strings are plain sentences safe to show as they are. Responses are `Cache-Control: private, no-store` (per user, never cached) and the view writes nothing to the session.
+
+**Not in it:** statistics of any kind, fuzzy or misspelling matching, pagination beyond `limit`, rate limiting.
 
 ## When something fails after a pull
 

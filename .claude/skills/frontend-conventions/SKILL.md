@@ -17,6 +17,8 @@ Rules for everything a user sees, each with why it exists. Sources are the Proto
 - **The signed-in sidebar has only `Dashboard` and `Log out`**, with the account email above `Log out`. The other destinations in the left navigation (below) are added only when their feature is built.
 - **Scope rule: a page exists only when its feature is built.** No placeholder pages, no "coming soon" links, no dead navigation entries.
 
+**The search box's data comes from `GET /api/search/`** (branch `feature/search-endpoint`, 2026-12-07, for SCRUM-130). Its request rules, the `status` values to branch on (`ok`, `unavailable`, `invalid`, `unauthenticated`), the result fields and how to show namesakes are in the "Search API" section of `backend-conventions`. A missing snapshot arrives as HTTP 200 with `status: "unavailable"`, so check `status`, not only the HTTP code, and show its `message` rather than an empty list.
+
 Still do not add a framework, a build step, a JavaScript library or a CSS library on your own; that is a team decision through `frontend-lead` (and `architect` if it is contested). If the team adds npm tooling, the setup guide already says how: record the exact Node version, commit `package-lock.json`, install with `npm ci`. Which library draws charts is not decided.
 
 ## The design reference

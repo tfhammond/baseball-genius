@@ -21,8 +21,9 @@ A senior project (CECS 491A, Senior Project I) by a team of five: a web applicat
 | Statistical queries, research and saved evidence | `ingestion/queries/` |
 | Offline tests and release verification | `tests/`, `ingestion/reports/` |
 | Accounts: welcome page, signup, login and logout by email, a minimal dashboard (heading and email) | `accounts/`, `templates/`, `static/css/site.css` |
+| Player and team search API (JSON only, no page yet): `GET /api/search/`, partial name matching over the active snapshot | `search/`, `ingestion/queries/search.py` |
 
-The accounts row is on the `feature/auth-signup-login-logout` branch as of 2026-12-05 and is on `main` once that pull request merges. Of the phase 1 work plan it covers Django auth for signup, login and logout (F3 to 5) and the account screens (F4 / UC 1 to 2); the health endpoint, search, glossary, navigation beyond the dashboard and the New Conversation screen are still designed only. The conversation agent, the other product screens and simulations remain planned. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
+The accounts row is on the `feature/auth-signup-login-logout` branch as of 2026-12-05 and is on `main` once that pull request merges. Of the phase 1 work plan it covers Django auth for signup, login and logout (F3 to 5) and the account screens (F4 / UC 1 to 2); the health endpoint, glossary, navigation beyond the dashboard and the New Conversation screen are still designed only. The search row is on `feature/search-endpoint` as of 2026-12-07 (SCRUM-120, the F3 to 5 "search endpoint that calls the name lookup"); the search page that uses it (F5, SCRUM-130) is not built. The conversation agent, the other product screens and simulations remain planned. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
 
 ## The plan
 
@@ -75,6 +76,7 @@ Chosen by the authors of the accounts pull request (`feature/auth-signup-login-l
 - **Signup reveals that an email is already registered**, an accepted trade-off for a clear message.
 - **No login rate limiting yet.** `security-auditor` must review it before any public deployment.
 - **No password reset and no email verification yet.**
+- **Search API contract** (`feature/search-endpoint`, 2026-12-07, by the back end lead for Elisha): `GET /api/search/?q=&type=&limit=`, session login with a JSON 401, partial case- and accent-insensitive matching ranked exact, word start, partial, results grouped by Lahman ID with years for telling namesakes apart, no statistics, and a missing snapshot reported as HTTP 200 with `status: "unavailable"` to match `/api/stats/`. Partial matching is a new `search_subjects` beside `resolve_subjects`, which keeps exact matching. Full contract in `backend-conventions`, "Search API".
 - **Tests run on in-memory SQLite** through `tests/settings.py`, never against the shared PostgreSQL database; the command is `python -m unittest discover` (see `testing-playbook`).
 
 ## Constraints every plan is checked against

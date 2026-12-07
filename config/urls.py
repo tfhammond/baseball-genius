@@ -20,6 +20,7 @@ from ingestion.queries.http import dispatch
 
 urlpatterns = [
     path("api/stats/<str:operation>/", dispatch),
+    path("", include("search.urls")),
     path('admin/', admin.site.urls),
     path("", include("accounts.urls")),
 ]
