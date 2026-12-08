@@ -16,8 +16,20 @@
       {% if user.is_authenticated %}
         {% with current=request.resolver_match.url_name %}
         <nav aria-label="Main">
+          {% comment %}
+            Order and labels follow the H07 sidebar. An entry shows only once its page's URL name is
+            registered: `{% url ... as %}` gives an empty string instead of an error, so nothing links to a page
+            that does not exist yet. URL names: statistics (Statistics Organization), new_conversation
+            (Chat Interface), glossary (Help).
+          {% endcomment %}
+          {% url 'statistics' as statistics_url %}
+          {% url 'new_conversation' as chat_url %}
+          {% url 'glossary' as help_url %}
           <ul>
             <li><a href="{% url 'dashboard' %}"{% if current == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a></li>
+            {% if statistics_url %}<li><a href="{{ statistics_url }}"{% if current == 'statistics' %} aria-current="page"{% endif %}>Statistics Organization</a></li>{% endif %}
+            {% if chat_url %}<li><a href="{{ chat_url }}"{% if current == 'new_conversation' %} aria-current="page"{% endif %}>Chat Interface</a></li>{% endif %}
+            {% if help_url %}<li><a href="{{ help_url }}"{% if current == 'glossary' %} aria-current="page"{% endif %}>Help</a></li>{% endif %}
           </ul>
         </nav>
         <div class="account">
