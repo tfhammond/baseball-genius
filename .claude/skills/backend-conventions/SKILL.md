@@ -19,13 +19,14 @@ uv.lock
 .env.example       DJANGO_SECRET_KEY, DJANGO_DEBUG, DATABASE_URL
 ingestion/         acquisition, database builds, queries and reports
 accounts/          signup, login, logout, welcome and dashboard views, forms, urls; no models
+search/            GET /api/search/ for the player and team search box; views, urls; no models
 templates/         site-wide templates: base.html, welcome.html, dashboard.html, form_fields.html
 static/css/        site.css, the one stylesheet (STATICFILES_DIRS)
 tests/             offline suite; tests/settings.py swaps in in-memory SQLite
 data/local/        local data root, ignored by git
 ```
 
-Django exposes administration, session-authenticated statistical operations at `/api/stats/<operation>/`, an unauthenticated health check at `/health/` (`config/health.py`), and the account pages from `accounts/urls.py` (branch `feature/auth-signup-login-logout` as of 2026-12-05).
+Django exposes administration and the account pages from `accounts/urls.py`. The health check at `/health/` (`config/health.py`) is public. Statistical operations at `/api/stats/<operation>/` and player and team search at `GET /api/search/` (`search/urls.py`) require a signed-in session. The Search API section below documents the search contract.
 
 ## Accounts
 
@@ -121,6 +122,71 @@ Conversations, analysis results, history and preferences belong to a user. Every
 ## Views and endpoints
 
 The authenticated JSON adapter at `/api/stats/<operation>/` uses sessions and CSRF protection. Invalid requests return HTTP 400. Missing data and worker timeouts have structured analysis and delivery states. For this and any later endpoint: CSRF protection stays on for state-changing requests, login is required where the feature needs an account, and errors return an understandable message and never a stack trace or a made-up result. `GET /health/` (`config/health.py`, branch `feature/health-check-endpoint`, 2026-12-07) is the one unauthenticated JSON endpoint: GET and HEAD only, CSRF-exempt because it changes nothing, one `SELECT 1` and a read-only look at the ingestion catalog (`mode=ro`, the DuckDB file is neither opened nor hashed; snapshot `ok` means active, published, present and non-empty, contents not verified). A locked catalog during an adopt is logged as a warning; other failures as errors with a traceback. It must never read `request.session` or `request.user`, because that would write session rows to the shared database on every probe. 503 means the database check failed; 200 `degraded` means no usable statistics snapshot. Shape and reasons are in `baseball-project` under "Chosen, pending team confirmation".
+
+## Search API
+
+`GET /api/search/`, for the Statistics Organization search box (Prototype H18, "Find the numbers that matter.", with `Player results` and `Team results`). Built on `feature/search-endpoint` (SCRUM-120) for SCRUM-130; **chosen, pending team confirmation**. The view (`search/views.py`) is a thin wrapper over `search_subjects` in `ingestion/queries/search.py`, which sits beside the exact-match `resolve_subjects` and leaves it unchanged.
+
+**Request.** Query string only; any other parameter, or one given twice, is a 400.
+
+| Parameter | Rule |
+|---|---|
+| `q` | Required. Trimmed, then 2 to 100 characters, no control characters. Case and accents are ignored ("pena" finds "Peña"). |
+| `type` | Optional: `player` or `team`, lowercase. Left out or empty searches both. |
+| `limit` | Optional whole number 1 to 25, default 10. |
+
+**Matching.** Case and accents are folded on both sides before comparing. A subject is found when the text appears anywhere in a player's full name ("first last") or in any name a team had, or equals a player's given name or a player or team ID. Each result is ranked:
+
+- `exact`: a player's first name, last name, full name, given name or ID equals the text; a team's name in some season, or its ID, equals the text. "chris" is exact for every Chris; "de la rosa" is exact for that last name.
+- `word_start`: a word of the player's full name, or of a team's name in some season, starts with the text. "rosa" and "la ro" find "De La Rosa"; "angels" finds "Los Angeles Angels".
+- `partial`: the text is elsewhere inside the name ("osa").
+
+Results sort by rank, then display name, then ID, so the same text on the same snapshot always gives the same list. Players and teams are ranked together when `type` is left out. A team is one result per Lahman `teamID` and `franchID` pair, because one `teamID` can belong to two clubs (`WAS` is both the 1890s Senators and the Nationals). Which seasons matched decides only whether and how it ranks: its `name`, `names` and years always come from all of its seasons, so the old name and the current name return an identical result.
+
+**Responses.** Every JSON body has `status`; read it first, not only the HTTP code.
+
+| HTTP | `status` | When | Other fields |
+|---|---|---|---|
+| 200 | `ok` | Search ran. No match is `results: []`, not an error. | `query`, `type` (`player`, `team` or `all`), `snapshot_id`, `ambiguous`, `truncated`, `results` |
+| 200 | `unavailable` | Search could not run. Same convention as `/api/stats/`. | `reasons`, `delivery`, `analysis` (`unavailable`), `message`, `query`, `type`; **no `results`** |
+| 400 | `invalid` | Bad `q`, `type`, `limit`, or an unknown or repeated parameter | `field`, `message` |
+| 401 | `unauthenticated` | Not logged in (JSON, never a redirect to `/login/`) | `error: "authentication_required"`, `message` |
+| 403 | none (HTML) | A POST, PUT, PATCH or DELETE without a CSRF token. Django's CSRF middleware refuses it before the view runs; the body is Django's HTML page, not JSON. | none |
+| 405 | `invalid` | Any method but GET that gets past CSRF: HEAD, OPTIONS, or a POST with a valid token | `message`; header `Allow: GET`; no `field` |
+
+The `unavailable` reasons, with `delivery`:
+
+| `reasons` | `delivery` | Meaning |
+|---|---|---|
+| `snapshot_unavailable` | `completed` | No statistics snapshot is active on the server |
+| `missing_dataset` | `completed` | The snapshot lacks a name table for a requested kind. With `type` left out, either table missing gives this, rather than a search of only one kind. |
+| `timed_out` | `timed_out` | The search hit the service's time limit |
+| `cancelled` | `cancelled` | The search was cancelled |
+| `memory_budget` | `failed` | The search hit the query memory limit |
+| `query_failed` | `failed` | The snapshot file or the local catalog could not be read (logged on the server; the message never includes the detail) |
+
+Each item in `results`:
+
+| Field | Meaning |
+|---|---|
+| `kind` | `player` or `team` (group under `Player results` and `Team results`) |
+| `id` | Lahman `playerID` or `teamID`; the stable key to pass on |
+| `franchise_id` | Teams: Lahman `franchID`. Two teams can share an `id` (`WAS`), so a team is told apart by `id` and `franchise_id` together; use both as the key for a team row. Players: `null`. Also `null` on a snapshot without `franchID`. |
+| `name` | Display name: a player's first and last name; a team's name in its latest season in the snapshot. Can be `null` when the source has no name; show the `id` then. |
+| `names` | Players: the display name. Teams: every name the team had in the snapshot, sorted, whatever the search text. |
+| `first_year`, `last_year` | Players: debut and final game years from Lahman. Teams: first and last season in the snapshot. Either can be `null`. Identification only, not statistics. |
+| `match` | `exact`, `word_start` or `partial` |
+| `shares_name` | Another result of the same kind has the same `name`; show the years so the user can tell them apart |
+
+`ambiguous` is `true` when more than one subject matched (including when `truncated` hides the rest). The endpoint never picks one: the user chooses. `truncated` means more matches exist than `limit`. `message` strings are plain sentences safe to show as they are. `Cache-Control` includes `private` and `no-store` (per user, never cached), and the view writes nothing to the session.
+
+**Cost of a request.** Each search briefly records a lease in the local snapshot catalog (`catalog.sqlite3` under `INGESTION_DATA`, created if missing) and takes one of the 4 query workers it shares with `/api/stats/`. A burst of keystrokes can therefore delay statistics requests. In the search box:
+
+- Debounce: send a request about 250 ms after the user stops typing, not on every key.
+- Abort the request in flight (`AbortController`) when the text changes, and ignore any late response for old text.
+- Do not add cache-buster or other extra parameters: any parameter but `q`, `type` and `limit` is a 400.
+
+**Not in it:** statistics of any kind, fuzzy or misspelling matching, pagination beyond `limit`, rate limiting.
 
 ## When something fails after a pull
 
