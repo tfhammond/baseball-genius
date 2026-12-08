@@ -338,3 +338,67 @@ body.theme-dark {
 .theme-dark .button.primary:hover {
   background: var(--gold-hover);
 }
+
+/* Chat draft (H28, new conversation) */
+
+.chat-draft {
+  min-height: 16rem;
+  padding: 1.5rem 0 2rem 1.25rem;
+}
+
+.chat-speaker {
+  margin: 0 0 0.5rem;
+  color: var(--gold);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chat-prompt {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.message-box {
+  max-width: none;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--dark-rule);
+  border-radius: 8px;
+  background: var(--dark-rule);
+}
+
+.message-box label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--dark-muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.message-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+
+.message-row textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.4rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--dark-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.message-row textarea:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
