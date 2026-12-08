@@ -249,6 +249,15 @@ class SnapshotUnavailable(HealthCase):
             response = self.assert_degraded()
         self.assertNotIn(str(self.root), response.content.decode())
 
+    def test_unreadable_data_directory_is_degraded_not_a_crash(self):
+        # is_file() raises PermissionError when the directory cannot be read. A
+        # patch stands in for chmod, which does not block reads on Windows.
+        denied = PermissionError(13, "Permission denied", str(self.root))
+        with patch.object(Path, "is_file", side_effect=denied):
+            with self.assertLogs("config.health", level="ERROR"):
+                response = self.assert_degraded()
+        self.assertNotIn(str(self.root), response.content.decode())
+
     def test_database_down_and_no_snapshot(self):
         with broken_database():
             with self.assertLogs("config.health", level="ERROR"):

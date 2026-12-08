@@ -62,11 +62,12 @@ def snapshot_file_ok(path):
 def check_statistics_snapshot(root=None):
     root = settings.INGESTION_DATA if root is None else root
     catalog = root / "catalog.sqlite3"
-    if not catalog.is_file():
-        # Opening a missing file read-only fails anyway; this skips the log noise
-        # on a machine that has not adopted a snapshot yet.
-        return UNAVAILABLE
     try:
+        # Inside the try because is_file() raises PermissionError when the data
+        # directory cannot be read. A missing catalog returns quietly, since a
+        # machine that has not adopted a snapshot yet is not a fault.
+        if not catalog.is_file():
+            return UNAVAILABLE
         db = sqlite3.connect(
             f"{catalog.as_uri()}?mode=ro", uri=True, timeout=CATALOG_TIMEOUT
         )
