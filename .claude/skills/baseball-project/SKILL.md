@@ -21,8 +21,9 @@ A senior project (CECS 491A, Senior Project I) by a team of five: a web applicat
 | Statistical queries, research and saved evidence | `ingestion/queries/` |
 | Offline tests and release verification | `tests/`, `ingestion/reports/` |
 | Accounts: welcome page, signup, login and logout by email, a minimal dashboard (heading and email) | `accounts/`, `templates/`, `static/css/site.css` |
+| Health check: `GET /health/`, JSON, no login, database and statistics snapshot checks (SCRUM-119) | `config/health.py` |
 
-The accounts row is on the `feature/auth-signup-login-logout` branch as of 2026-12-05 and is on `main` once that pull request merges. Of the phase 1 work plan it covers Django auth for signup, login and logout (F3 to 5) and the account screens (F4 / UC 1 to 2); the health endpoint, search, glossary, navigation beyond the dashboard and the New Conversation screen are still designed only. The conversation agent, the other product screens and simulations remain planned. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
+The accounts row is on the `feature/auth-signup-login-logout` branch as of 2026-12-05 and is on `main` once that pull request merges. Of the phase 1 work plan it covers Django auth for signup, login and logout (F3 to 5) and the account screens (F4 / UC 1 to 2); the health endpoint is on `feature/health-check-endpoint` as of 2026-12-07 (on `main` once its pull request merges); search, glossary, navigation beyond the dashboard and the New Conversation screen are still designed only. The conversation agent, the other product screens and simulations remain planned. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
 
 ## The plan
 
@@ -74,7 +75,9 @@ Chosen by the authors of the accounts pull request (`feature/auth-signup-login-l
 - **Pages only when their feature is built:** no placeholders; the signed-in sidebar has `Dashboard` and `Log out` only.
 - **Signup reveals that an email is already registered**, an accepted trade-off for a clear message.
 - **No login rate limiting yet.** `security-auditor` must review it before any public deployment.
+- **Before any public deployment, for `/health/`:** each anonymous probe opens a database connection (Neon) and nothing rate-limits it; `CONN_MAX_AGE` and a rate limit are for `devops-engineer` and `security-auditor`. A host health checker that sends an IP address as the Host header gets 400 from `ALLOWED_HOSTS` until the host is configured.
 - **No password reset and no email verification yet.**
+- **Health check shape** (SCRUM-119, `feature/health-check-endpoint`, 2026-12-07; no document specifies it): `GET` or `HEAD /health/`, no login, `Cache-Control: no-store`, other methods 405. Body `{"status": ..., "checks": {"database": ..., "statistics_snapshot": ...}}`, each check `ok` or `unavailable`. Database down: 503 and `unavailable`. Snapshot `ok` means active, published, present and non-empty; contents not verified. Database up but snapshot not `ok`: 200 and `degraded`, because accounts still work and the statistics tools already report unavailable themselves. No exception text, host, path or version in the body; failures are logged on the server.
 - **Tests run on in-memory SQLite** through `tests/settings.py`, never against the shared PostgreSQL database; the command is `python -m unittest discover` (see `testing-playbook`).
 
 ## Constraints every plan is checked against

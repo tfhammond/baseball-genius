@@ -72,6 +72,10 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {"default": env.db("DATABASE_URL")}
 if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
     raise ValueError("DATABASE_URL must point to PostgreSQL")
+# Fail a connection attempt after 10 seconds (enough for a Neon cold start)
+# instead of the driver's default of waiting indefinitely. Applies to every
+# request, not only /health/. A connect_timeout in DATABASE_URL takes precedence.
+DATABASES["default"].setdefault("OPTIONS", {}).setdefault("connect_timeout", 10)
 
 
 # Password validation
