@@ -17,7 +17,8 @@ Its rank is:
   some season, starts with the text ("rosa" in "De La Rosa").
 - partial (2): the text is elsewhere inside the name.
 
-A team is one row per teamID. Which rows match decides only whether and how
+A team is one row per teamID and franchID pair, since one teamID can belong
+to two clubs (WAS). Which rows match decides only whether and how
 the team ranks; its display name (the name in its latest season), `names`
 (every name it had in the snapshot) and first and last season always come from
 all of its rows, so they do not depend on the search text. Ties break on
@@ -66,28 +67,37 @@ def _players(db):
     """
 
 
-def _teams():
+def _teams(db):
     name = _fold("name")
+    # A Lahman teamID can be reused by different clubs (WAS was the 1890s
+    # Senators and is the Nationals), so a team is a teamID and franchID pair.
+    # An older snapshot without franchID groups by teamID alone.
+    franchise = "franchID" if "franchid" in column_names(db, "core.team_seasons") else "null"
     return f"""
         with q as (select {_fold("?")} as t, lower(?) as raw),
+        seasons as (
+          select yearID, teamID, cast({franchise} as varchar) as franchise_id, name
+          from core.team_seasons
+        ),
         hits as (
-          select teamID, min(case
+          select teamID, franchise_id, min(case
               when {name} = t or lower(teamID) = raw then 0
               when starts_with({name}, t) or contains({name}, ' ' || t) then 1
               else 2
             end) as match_rank
-          from core.team_seasons, q
+          from seasons, q
           where contains({name}, t) or lower(teamID) = raw
-          group by teamID
+          group by teamID, franchise_id
         )
-        select 'team' as kind, s.teamID as id,
+        select 'team' as kind, s.teamID as id, s.franchise_id,
           arg_max(s.name, s.yearID) filter (where s.name is not null) as name,
           array_sort(list(distinct s.name) filter (where s.name is not null)) as names,
           min(s.yearID) as first_year, max(s.yearID) as last_year,
           h.match_rank
-        from hits h join core.team_seasons s on s.teamID = h.teamID
-        group by s.teamID, h.match_rank
-        order by match_rank, name nulls last, id
+        from hits h join seasons s
+          on s.teamID = h.teamID and s.franchise_id is not distinct from h.franchise_id
+        group by s.teamID, s.franchise_id, h.match_rank
+        order by match_rank, name nulls last, id, franchise_id nulls last
         limit ?
     """
 
@@ -119,13 +129,16 @@ def _search(service, text, kind, limit, snapshot_id):
             )
         rows, truncated = [], False
         for k in wanted:
-            sql = _players(db) if k == "player" else _teams()
+            sql = _players(db) if k == "player" else _teams(db)
             cursor = db.execute(sql, [text, text, limit + 1])
             names = [d[0] for d in cursor.description]
             found = [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
             truncated = truncated or len(found) > limit
             rows.extend(found[:limit])
-        rows.sort(key=lambda r: (r["match_rank"], r["name"] is None, r["name"] or "", r["kind"], r["id"]))
+        rows.sort(key=lambda r: (
+            r["match_rank"], r["name"] is None, r["name"] or "", r["kind"], r["id"],
+            r.get("franchise_id") or "",
+        ))
         truncated = truncated or len(rows) > limit
         matches = []
         for row in rows[:limit]:
@@ -136,6 +149,7 @@ def _search(service, text, kind, limit, snapshot_id):
                 dict(
                     kind=row["kind"],
                     id=row["id"],
+                    franchise_id=row.get("franchise_id"),
                     name=row["name"],
                     names=list(names),
                     first_year=row["first_year"],

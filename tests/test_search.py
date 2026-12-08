@@ -37,12 +37,16 @@ insert into core.people values
   ('penaca01', 'Carlos', 'Peña', 'Carlos Felipe', '2001-04-01', '2014-09-30'),
   ('fosteru01', 'Rube', 'Foster', 'Andrew', '1920-04-01', '1926-09-30'),
   ('delarru01', 'Rubby', 'De La Rosa', 'Rubby', '2012-04-01', '2020-09-30');
-create table core.team_seasons(yearID int, teamID varchar, name varchar);
+create table core.team_seasons(yearID int, teamID varchar, franchID varchar, name varchar);
 insert into core.team_seasons values
-  (2004, 'ANA', 'Anaheim Angels'),
-  (2005, 'LAA', 'Los Angeles Angels of Anaheim'),
-  (2016, 'LAA', 'Los Angeles Angels'),
-  (2025, 'BOS', 'Boston Red Sox');
+  (2004, 'ANA', 'ANA', 'Anaheim Angels'),
+  (2005, 'LAA', 'ANA', 'Los Angeles Angels of Anaheim'),
+  (2016, 'LAA', 'ANA', 'Los Angeles Angels'),
+  (2025, 'BOS', 'BOS', 'Boston Red Sox'),
+  (1892, 'WAS', 'WAS', 'Washington Senators'),
+  (1899, 'WAS', 'WAS', 'Washington Senators'),
+  (2005, 'WAS', 'WSN', 'Washington Nationals'),
+  (2025, 'WAS', 'WSN', 'Washington Nationals');
 """
 
 
@@ -137,6 +141,35 @@ class SearchSubjects(TestCase):
         self.assertEqual((laa["first_year"], laa["last_year"]), (2005, 2016))
         self.assertEqual(self.ids("laa"), ["LAA"])
 
+    def test_two_clubs_sharing_a_team_id_stay_apart(self):
+        # The 1890s Senators and the Nationals both use teamID WAS; only franchID differs.
+        def clubs(text):
+            return [
+                (m["id"], m["franchise_id"], m["name"], m["names"], m["first_year"], m["last_year"])
+                for m in search_subjects(self.service, text, kind="team")["matches"]
+            ]
+
+        senators = ("WAS", "WAS", "Washington Senators", ["Washington Senators"], 1892, 1899)
+        nationals = ("WAS", "WSN", "Washington Nationals", ["Washington Nationals"], 2005, 2025)
+        self.assertEqual(clubs("Washington Senators"), [senators])
+        self.assertEqual(clubs("nationals"), [nationals])
+        self.assertEqual(clubs("washington"), [nationals, senators])
+        self.assertEqual(clubs("WAS"), [nationals, senators])
+
+    def test_snapshot_without_franchise_column_groups_by_team_id(self):
+        db = fixture_db("""
+            create schema core;
+            create table core.people(playerID varchar, nameFirst varchar, nameLast varchar);
+            create table core.team_seasons(yearID int, teamID varchar, name varchar);
+            insert into core.team_seasons values
+              (2004, 'ANA', 'Anaheim Angels'), (2016, 'LAA', 'Los Angeles Angels');
+        """)
+        self.addCleanup(db.close)
+        self.service.connection = fake_connection(db).__get__(self.service)
+        found = search_subjects(self.service, "angels", kind="team")["matches"]
+        self.assertEqual([(m["id"], m["franchise_id"]) for m in found],
+                         [("ANA", None), ("LAA", None)])
+
     def test_kind_filter_and_limit(self):
         self.assertEqual(self.ids("jones", kind="team"), [])
         self.assertEqual(self.ids("angels", kind="player"), [])
@@ -219,6 +252,7 @@ class SearchEndpoint(TestCase):
                 dict(
                     kind="player",
                     id="ohtansh01",
+                    franchise_id=None,
                     name="Shohei Ohtani",
                     names=["Shohei Ohtani"],
                     first_year=2018,
@@ -259,7 +293,7 @@ class SearchEndpoint(TestCase):
 
     def test_no_statistics_in_the_response(self):
         _, body = self.get(q="an")
-        allowed = {"kind", "id", "name", "names", "first_year", "last_year", "match", "shares_name"}
+        allowed = {"kind", "id", "franchise_id", "name", "names", "first_year", "last_year", "match", "shares_name"}
         for result in body["results"]:
             self.assertEqual(set(result), allowed)
 

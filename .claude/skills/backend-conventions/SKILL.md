@@ -140,7 +140,7 @@ The authenticated JSON adapter at `/api/stats/<operation>/` uses sessions and CS
 - `word_start`: a word of the player's full name, or of a team's name in some season, starts with the text. "rosa" and "la ro" find "De La Rosa"; "angels" finds "Los Angeles Angels".
 - `partial`: the text is elsewhere inside the name ("osa").
 
-Results sort by rank, then display name, then ID, so the same text on the same snapshot always gives the same list. Players and teams are ranked together when `type` is left out. A team is one result per Lahman `teamID`. Which seasons matched decides only whether and how it ranks: its `name`, `names` and years always come from all of its seasons, so the old name and the current name return an identical result.
+Results sort by rank, then display name, then ID, so the same text on the same snapshot always gives the same list. Players and teams are ranked together when `type` is left out. A team is one result per Lahman `teamID` and `franchID` pair, because one `teamID` can belong to two clubs (`WAS` is both the 1890s Senators and the Nationals). Which seasons matched decides only whether and how it ranks: its `name`, `names` and years always come from all of its seasons, so the old name and the current name return an identical result.
 
 **Responses.** Every JSON body has `status`; read it first, not only the HTTP code.
 
@@ -170,6 +170,7 @@ Each item in `results`:
 |---|---|
 | `kind` | `player` or `team` (group under `Player results` and `Team results`) |
 | `id` | Lahman `playerID` or `teamID`; the stable key to pass on |
+| `franchise_id` | Teams: Lahman `franchID`. Two teams can share an `id` (`WAS`), so a team is told apart by `id` and `franchise_id` together; use both as the key for a team row. Players: `null`. Also `null` on a snapshot without `franchID`. |
 | `name` | Display name: a player's first and last name; a team's name in its latest season in the snapshot. Can be `null` when the source has no name; show the `id` then. |
 | `names` | Players: the display name. Teams: every name the team had in the snapshot, sorted, whatever the search text. |
 | `first_year`, `last_year` | Players: debut and final game years from Lahman. Teams: first and last season in the snapshot. Either can be `null`. Identification only, not statistics. |
