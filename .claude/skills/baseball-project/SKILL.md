@@ -24,7 +24,7 @@ A senior project (CECS 491A, Senior Project I) by a team of five: a web applicat
 | Health check: `GET /health/`, JSON, no login, database and statistics snapshot checks (SCRUM-119) | `config/health.py` |
 | Player and team search API (JSON only, no page yet): `GET /api/search/`, partial name matching over the active snapshot | `search/`, `ingestion/queries/search.py` |
 
-The account screens (F4 / UC 1 to 2), Django signup, login and logout (F3 to 5), and the health endpoint (SCRUM-119) are on `main`. PR #8 (`feature/search-endpoint`, SCRUM-120) adds the F3 to 5 search endpoint that calls the name lookup. The search page (F5, SCRUM-130), glossary, navigation beyond the dashboard and New Conversation screen remain planned, along with the conversation agent, other product screens and simulations. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
+The account screens (F4 / UC 1 to 2), Django signup, login and logout (F3 to 5), and the health endpoint (SCRUM-119) are on `main`. PR #8 (`feature/search-endpoint`, SCRUM-120) adds the F3 to 5 search endpoint that calls the name lookup. The search page (F5, SCRUM-130), glossary and navigation beyond the dashboard remain planned. The New Conversation button and blank chat draft (SCRUM-126, SCRUM-127) are on branch `feature/SCRUM-126-new-conversation-button`; keeping the draft in the browser (SCRUM-128) is next, along with the conversation agent, other product screens and simulations. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
 
 ## The plan
 

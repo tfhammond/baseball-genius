@@ -2,7 +2,7 @@
 
 A web application for asking baseball statistics questions in plain language and getting answers computed from real data, with the working shown. A five-person senior project, built in four phases. The Python package is `batlab`. The original specifications refer to BatLab as Baseball Analysis or Baseball AI Analyst.
 
-This checkout includes the historical ingestion pipeline, statistical query tools, evidence store and Django adapters. The account pages (welcome, signup, login, logout, a minimal dashboard) are server-rendered templates in `accounts/` and `templates/`. The conversation agent and the other product screens remain planned. **Most of the product is still a design**: the specifications in `documentation/` describe what is to be built. Always say which one you are describing, the code or the design. [Ingestion guide](ingestion/README.md)
+This checkout includes the historical ingestion pipeline, statistical query tools, evidence store and Django adapters. The account pages (welcome, signup, login, logout, a minimal dashboard) are server-rendered templates in `accounts/` and `templates/`, and the dashboard's `Start a Conversation` button opens a blank chat draft in `conversations/` (nothing is sent or saved yet). The conversation agent and the other product screens remain planned. **Most of the product is still a design**: the specifications in `documentation/` describe what is to be built. Always say which one you are describing, the code or the design. [Ingestion guide](ingestion/README.md)
 
 ## Before anything else
 
@@ -51,6 +51,7 @@ Python 3.12, Django 5.2, psycopg 3, django-environ and uv. PostgreSQL holds appl
 ```
 config/           Django project (settings, urls)
 accounts/         signup, login, logout, welcome and dashboard
+conversations/    the blank new conversation draft (H28); no models yet
 templates/        site templates; static/css/site.css is the one stylesheet
 scripts/          db_smoke.py
 ingestion/        acquisition, database builds, statistical tools and verification
