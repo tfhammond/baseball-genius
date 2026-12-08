@@ -26,7 +26,7 @@ tests/             offline suite; tests/settings.py swaps in in-memory SQLite
 data/local/        local data root, ignored by git
 ```
 
-Django exposes administration, session-authenticated statistical operations at `/api/stats/<operation>/`, player and team search at `GET /api/search/` (`search/urls.py`, branch `feature/search-endpoint` as of 2026-12-07, contract below), and the account pages from `accounts/urls.py` (branch `feature/auth-signup-login-logout` as of 2026-12-05).
+Django exposes administration and the account pages from `accounts/urls.py`. The health check at `/health/` (`config/health.py`) is public. Statistical operations at `/api/stats/<operation>/` and player and team search at `GET /api/search/` (`search/urls.py`) require a signed-in session. The Search API section below documents the search contract.
 
 ## Accounts
 
@@ -50,6 +50,7 @@ Chosen in that pull request and **pending team confirmation**:
 
 - `config/environment.py` loads the repository-root `.env` for Django and the CLI. `INGESTION_DATA` defaults to repository-relative `data/local/analytics`. Read a new setting the same way (`env("NAME")`, `env.bool`, `env.list`), give it a default only when a missing value is harmless, and add it to `.env.example`. A key that is required and missing should fail at startup, as `DJANGO_SECRET_KEY` and `DATABASE_URL` do. A secret gets an empty placeholder, never a value.
 - `DEBUG` defaults to `False`; local `.env` sets it `True`. `ALLOWED_HOSTS` defaults to localhost.
+- `config/settings.py` adds `connect_timeout` 10 seconds to the PostgreSQL `OPTIONS` (enough for a Neon cold start; a value in `DATABASE_URL` wins). It applies to every request, not only `/health/`: an unreachable database fails in about 10 seconds instead of hanging.
 - Settings refuse a `DATABASE_URL` that is not PostgreSQL. Do not weaken that to make something run on SQLite; `db.sqlite3` is in `.gitignore` for a reason. The one sanctioned exception is `tests/settings.py`, which swaps in in-memory SQLite after the project settings load, so tests cannot reach the shared server.
 - **`.env` is never committed, and no secret is ever printed**, logged, pasted into a PR, put in a prompt, or copied into a skill or a memory file. The shared `DATABASE_URL` is a credential for the whole team's database. To show a variable is set, show its name.
 - Provider keys (LLM, live scores), when they exist: empty placeholder in `.env.example`, real value in server-side environment settings only.
@@ -120,7 +121,7 @@ Conversations, analysis results, history and preferences belong to a user. Every
 
 ## Views and endpoints
 
-The authenticated JSON adapter at `/api/stats/<operation>/` uses sessions and CSRF protection. Invalid requests return HTTP 400. Missing data and worker timeouts have structured analysis and delivery states. For this and any later endpoint: CSRF protection stays on for state-changing requests, login is required where the feature needs an account, and errors return an understandable message and never a stack trace or a made-up result. The health endpoint in the work plan returns without touching anything slow.
+The authenticated JSON adapter at `/api/stats/<operation>/` uses sessions and CSRF protection. Invalid requests return HTTP 400. Missing data and worker timeouts have structured analysis and delivery states. For this and any later endpoint: CSRF protection stays on for state-changing requests, login is required where the feature needs an account, and errors return an understandable message and never a stack trace or a made-up result. `GET /health/` (`config/health.py`, branch `feature/health-check-endpoint`, 2026-12-07) is the one unauthenticated JSON endpoint: GET and HEAD only, CSRF-exempt because it changes nothing, one `SELECT 1` and a read-only look at the ingestion catalog (`mode=ro`, the DuckDB file is neither opened nor hashed; snapshot `ok` means active, published, present and non-empty, contents not verified). A locked catalog during an adopt is logged as a warning; other failures as errors with a traceback. It must never read `request.session` or `request.user`, because that would write session rows to the shared database on every probe. 503 means the database check failed; 200 `degraded` means no usable statistics snapshot. Shape and reasons are in `baseball-project` under "Chosen, pending team confirmation".
 
 ## Search API
 
