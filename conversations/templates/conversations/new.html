@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}New conversation | Baseball Analysis{% endblock %}
+{% block head %}<script src="{% static 'js/draft.js' %}" defer></script>{% endblock %}
 {% block body_class %}theme-dark{% endblock %}
 {% block breadcrumb %}<p class="breadcrumb">Chat Interface</p>{% endblock %}
 {% block content %}
@@ -14,7 +16,7 @@
   <form class="message-box">
     <label for="id_message">Message your analyst</label>
     <div class="message-row">
-      <textarea id="id_message" name="message" rows="2"></textarea>
+      <textarea id="id_message" name="message" rows="2" data-draft-key="batlab:new-conversation-draft:{{ user.pk }}"></textarea>
       <button type="submit" class="button primary" disabled>Send</button>
     </div>
   </form>

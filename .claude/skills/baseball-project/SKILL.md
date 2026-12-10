@@ -24,7 +24,7 @@ A senior project (CECS 491A, Senior Project I) by a team of five: a web applicat
 | Health check: `GET /health/`, JSON, no login, database and statistics snapshot checks (SCRUM-119) | `config/health.py` |
 | Player and team search API (JSON only, no page yet): `GET /api/search/`, partial name matching over the active snapshot | `search/`, `ingestion/queries/search.py` |
 
-The account screens (F4 / UC 1 to 2), Django signup, login and logout (F3 to 5), and the health endpoint (SCRUM-119) are on `main`. PR #8 (`feature/search-endpoint`, SCRUM-120) adds the F3 to 5 search endpoint that calls the name lookup. The search page (F5, SCRUM-130), glossary and navigation beyond the dashboard remain planned. The New Conversation button and blank chat draft (SCRUM-126, SCRUM-127) are on branch `feature/SCRUM-126-new-conversation-button`; keeping the draft in the browser (SCRUM-128) is next, along with the conversation agent, other product screens and simulations. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
+The account screens (F4 / UC 1 to 2), Django signup, login and logout (F3 to 5), and the health endpoint (SCRUM-119) are on `main`. PR #8 (`feature/search-endpoint`, SCRUM-120) adds the F3 to 5 search endpoint that calls the name lookup. The search page (F5, SCRUM-130) and the glossary page remain planned. The New Conversation button and blank chat draft (SCRUM-126, SCRUM-127, PR #9) and the sidebar navigation (SCRUM-125, PR #10) are on `main`; keeping the draft in the browser (SCRUM-128) is on branch `feature/SCRUM-128-keep-draft-in-browser`. Still planned: the conversation agent, other product screens and simulations. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
 
 ## The plan
 
@@ -72,7 +72,7 @@ The dependencies inside it: the search endpoint needs the name lookup; the accou
 Chosen by the authors of the accounts pull request (`feature/auth-signup-login-logout`, 2026-12-05), not yet agreed by the team. Treat them as the current pattern, and raise a disagreement with the product manager rather than changing them in passing.
 
 - **Login by email.** The built-in Django `User`, with the lowercased email stored as both username and email. Answers the use case 2 versus entity-relationship diagram question below for now.
-- **Server-rendered Django templates plus one plain CSS file** (`static/css/site.css`), no JavaScript, no framework, no build step. The JSON adapter at `/api/stats/` stays for the statistical tools. Details in `frontend-conventions`.
+- **Server-rendered Django templates plus one plain CSS file** (`static/css/site.css`), no framework, no build step; the only script is `static/js/draft.js` for the chat draft. The JSON adapter at `/api/stats/` stays for the statistical tools. Details in `frontend-conventions`.
 - **Pages only when their feature is built:** no placeholders; the signed-in sidebar has `Dashboard` and `Log out` only.
 - **Signup reveals that an email is already registered**, an accepted trade-off for a clear message.
 - **No login rate limiting yet.** `security-auditor` must review it before any public deployment.

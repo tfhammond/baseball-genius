@@ -2,7 +2,7 @@
 
 A web application for asking baseball statistics questions in plain language and getting answers computed from real data, with the working shown. A five-person senior project, built in four phases. The Python package is `batlab`. The original specifications refer to BatLab as Baseball Analysis or Baseball AI Analyst.
 
-This checkout includes the historical ingestion pipeline, statistical query tools, evidence store and Django adapters. The account pages (welcome, signup, login, logout, a minimal dashboard) are server-rendered templates in `accounts/` and `templates/`, and the dashboard's `Start a Conversation` button opens a blank chat draft in `conversations/` (nothing is sent or saved yet). The conversation agent and the other product screens remain planned. **Most of the product is still a design**: the specifications in `documentation/` describe what is to be built. Always say which one you are describing, the code or the design. [Ingestion guide](ingestion/README.md)
+This checkout includes the historical ingestion pipeline, statistical query tools, evidence store and Django adapters. The account pages (welcome, signup, login, logout, a minimal dashboard) are server-rendered templates in `accounts/` and `templates/`, and the dashboard's `Start a Conversation` button opens a blank chat draft in `conversations/` (nothing is sent or saved on the server; the typed draft is kept in the browser by `static/js/draft.js`). The conversation agent and the other product screens remain planned. **Most of the product is still a design**: the specifications in `documentation/` describe what is to be built. Always say which one you are describing, the code or the design. [Ingestion guide](ingestion/README.md)
 
 ## Before anything else
 
@@ -46,7 +46,7 @@ uv run --locked python -m scripts.db_smoke setup-demo-<name> --read-only   # dat
 
 ## The stack
 
-Python 3.12, Django 5.2, psycopg 3, django-environ and uv. PostgreSQL holds application records. The ingestion package builds read-only DuckDB snapshots from Retrosheet, Lahman, Chadwick, MLB and Baseball Savant. Savant acquisition uses PyPI `pybaseballstats==0.6.5` in the optional `ingest` group. Django exposes session-authenticated query tools and the account pages (server-rendered templates, one stylesheet in `static/css/site.css`, no JavaScript). The rest of the browser interface and the conversation model are planned.
+Python 3.12, Django 5.2, psycopg 3, django-environ and uv. PostgreSQL holds application records. The ingestion package builds read-only DuckDB snapshots from Retrosheet, Lahman, Chadwick, MLB and Baseball Savant. Savant acquisition uses PyPI `pybaseballstats==0.6.5` in the optional `ingest` group. Django exposes session-authenticated query tools and the account pages (server-rendered templates, one stylesheet in `static/css/site.css`, and one small plain script, `static/js/draft.js`, that keeps the chat draft in the browser; no framework or build step). The rest of the browser interface and the conversation model are planned.
 
 ```
 config/           Django project (settings, urls)
