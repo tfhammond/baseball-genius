@@ -338,3 +338,45 @@ body.theme-dark {
 .theme-dark .button.primary:hover {
   background: var(--gold-hover);
 }
+
+/* Search */
+
+.search-wrapper {
+  margin-top: 2rem;
+}
+
+.search-status {
+  margin-top: 1rem;
+  min-height: 1.5rem;
+}
+
+.search-loading {
+  color: var(--muted);
+}
+
+.search-empty {
+  color: var(--muted);
+}
+
+.search-error {
+  color: var(--error);
+}
+
+.search-results {
+  margin-top: 1.5rem;
+}
+
+.result-group {
+  margin-bottom: 2rem;
+}
+
+.result-group h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.result-group ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}

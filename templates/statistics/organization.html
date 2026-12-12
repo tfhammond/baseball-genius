@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Statistics Organization | BatLab{% endblock %}
+{% block breadcrumb %}
+<p class="breadcrumb ruled">Statistics Organization</p>
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Find the numbers that matter</h1>
+  <p class="subtext">Explore baseball through data.</p>
+</div>
+<div class="search-wrapper">
+  <div class="field">
+    <label for="search-box">
+      Search players or teams
+    </label>
+    <input
+      id="search-box"
+      type="text"
+      autocomplete="off"
+      placeholder="Enter a player or team name">
+  </div>
+  <div
+    id="search-status"
+    class="search-status"
+    aria-live="polite">
+  </div>
+  <div
+    id="search-results"
+    class="search-results">
+  </div>
+</div>
+<div id="selected-subject" class="selected-subject" hidden>
+  <p class="selected-label">
+    Selected <span id="selected-kind"></span>:
+    <strong id="selected-name"></strong>
+  </p>
+  <button type="button" id="clear-selection" class="button">Clear selection</button>
+</div>
+<div class="actions">
+  <a href="#" class="button primary">Player Results</a>
+  <a href="#" class="button">Team Results</a>
+  <a href="#" class="button">League Leaders</a>
+</div>
+<script src="{% static 'js/search.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,161 @@
+const searchBox = document.getElementById("search-box");
+const statusBox = document.getElementById("search-status");
+const resultsBox = document.getElementById("search-results");
+const selectedPanel = document.getElementById("selected-subject");
+const selectedKind = document.getElementById("selected-kind");
+const selectedName = document.getElementById("selected-name");
+const clearSelectionBtn = document.getElementById("clear-selection");
+
+let debounceTimer = null;
+let controller = null;
+
+function clearResults() {
+  resultsBox.innerHTML = "";
+}
+
+function showMessage(message, cssClass = "") {
+  statusBox.className = `search-status ${cssClass}`.trim();
+  statusBox.textContent = message;
+}
+
+function buildGroup(title, items) {
+  const section = document.createElement("section");
+  section.className = "result-group";
+
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+  section.appendChild(heading);
+
+  const ul = document.createElement("ul");
+  items.forEach(item => {
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "search-result-item";
+    button.dataset.kind = item.kind;
+    button.dataset.id = item.id;
+    button.dataset.name = item.name || item.id;
+    button.textContent = item.name || item.id;
+    li.appendChild(button);
+    ul.appendChild(li);
+  });
+
+  section.appendChild(ul);
+  return section;
+}
+
+function renderResults(results) {
+  clearResults();
+
+  const players = results.filter(r => r.kind === "player");
+  const teams = results.filter(r => r.kind === "team");
+
+  if (players.length > 0) {
+    resultsBox.appendChild(buildGroup("Player Results", players));
+  }
+  if (teams.length > 0) {
+    resultsBox.appendChild(buildGroup("Team Results", teams));
+  }
+}
+
+async function performSearch(query) {
+  if (controller) {
+    controller.abort();
+    controller = null;
+  }
+
+  if (query.length < 2) {
+    clearResults();
+    showMessage("");
+    return;
+  }
+
+  controller = new AbortController();
+  showMessage("Searching...", "search-loading");
+
+  try {
+    const response = await fetch(
+      `/api/search/?q=${encodeURIComponent(query)}`,
+      {
+        credentials: "same-origin",
+        signal: controller.signal
+      }
+    );
+
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      if (!response.ok) {
+        clearResults();
+        showMessage(`Request failed (${response.status}).`, "search-error");
+        return;
+      }
+    }
+
+    if (!response.ok && (!data || !data.status)) {
+      clearResults();
+      showMessage(`Request failed (${response.status}).`, "search-error");
+      return;
+    }
+
+    if (data.status === "ok") {
+      showMessage("");
+      if (!data.results || data.results.length === 0) {
+        clearResults();
+        showMessage("No players or teams found.", "search-empty");
+        return;
+      }
+      renderResults(data.results);
+      return;
+    }
+
+    clearResults();
+    showMessage(data.message || "Unable to complete search.", "search-error");
+  } catch (error) {
+    if (error.name === "AbortError") {
+      return;
+    }
+    clearResults();
+    showMessage("Unable to complete search.", "search-error");
+  }
+}
+
+if (searchBox) {
+  searchBox.addEventListener("input", event => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      performSearch(event.target.value.trim());
+    }, 250);
+  });
+}
+
+if (resultsBox) {
+  resultsBox.addEventListener("click", event => {
+    const itemBtn = event.target.closest(".search-result-item");
+    if (!itemBtn) return;
+
+    const { kind, id, name } = itemBtn.dataset;
+    searchBox.value = name;
+    clearResults();
+    showMessage("");
+
+    if (selectedPanel && selectedKind && selectedName) {
+      selectedKind.textContent = kind;
+      selectedName.textContent = name;
+      selectedPanel.dataset.selectedKind = kind;
+      selectedPanel.dataset.selectedId = id;
+      selectedPanel.hidden = false;
+    }
+  });
+}
+
+if (clearSelectionBtn && selectedPanel) {
+  clearSelectionBtn.addEventListener("click", () => {
+    selectedPanel.hidden = true;
+    delete selectedPanel.dataset.selectedKind;
+    delete selectedPanel.dataset.selectedId;
+    searchBox.value = "";
+    searchBox.focus();
+  });
+}

@@ -18,6 +18,7 @@
         <nav aria-label="Main">
           <ul>
             <li><a href="{% url 'dashboard' %}"{% if current == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a></li>
+            <li><a href="{% url 'statistics_organization' %}"{% if current == 'statistics_organization' %} aria-current="page"{% endif %}>Statistics</a></li>
           </ul>
         </nav>
         <div class="account">

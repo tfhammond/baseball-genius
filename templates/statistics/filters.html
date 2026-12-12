@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Filter Statistics | BatLab{% endblock %}
+{% block breadcrumb %}
+<p class="breadcrumb ruled">Statistics Organization</p>
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Filter Statistics</h1>
+  <p class="subtext">Explore baseball through data.</p>
+</div>
+<form class="filter-form">
+  <div class="field">
+    <label>Date Range</label>
+    <input type="text" value="insert date range">
+  </div>
+  <div class="field">
+    <label>Recent-game limit</label>
+    <input type="text" value="insert recent-game limit">
+  </div>
+  <div class="field">
+    <label>Pitcher / Venue / Opponent</label>
+    <input type="text" value="insert pitcher/venue/opponent">
+  </div>
+  <div class="actions">
+    <button class="button primary" type="submit">
+      Apply Filters
+    </button>
+    <a href="#" class="button">
+      Cancel
+    </a>
+  </div>
+</form>
+{% endblock %}

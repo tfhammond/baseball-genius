@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Chart View | BatLab{% endblock %}
+{% block breadcrumb %}
+<p class="breadcrumb ruled">Statistics Organization</p>
+{% endblock %}
+{% block content %}
+<h1>Chart Visualization</h1>
+<p class="subtext">
+  Selected statistical results
+</p>
+<div class="chart-list">
+  <div class="bar-row">
+    <span>Category A</span>
+    <div class="bar"></div>
+    <span>Value</span>
+  </div>
+  <div class="bar-row">
+    <span>Category B</span>
+    <div class="bar"></div>
+    <span>Value</span>
+  </div>
+  <div class="bar-row">
+    <span>Category C</span>
+    <div class="bar"></div>
+    <span>Value</span>
+  </div>
+</div>
+<div class="actions">
+  <a href="#" class="button primary">
+    Return To Table
+  </a>
+</div>
+{% endblock %}

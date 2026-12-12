@@ -66,3 +66,11 @@ def logout_view(request):
 @require_http_methods(["GET"])
 def dashboard(request):
     return render(request, "dashboard.html")
+
+@login_required
+@require_http_methods(["GET"])
+def statistics_organization(request):
+    return render(
+        request,
+        "statistics/organization.html"
+    )

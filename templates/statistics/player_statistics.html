@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Player Statistics | BatLab{% endblock %}
+{% block breadcrumb %}
+<p class="breadcrumb ruled">Statistics Organization</p>
+{% endblock %}
+{% block content %}
+<h1>Player Statistics</h1>
+<p class="subtext">
+  PLAYER STATISTICS 
+</p>
+<table class="stats-table">
+  <thead>
+    <tr>
+      <th>Player</th>
+      <th>AB</th>
+      <th>TB</th>
+      <th>SLG</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>name</td>
+      <td>#</td>
+      <td>#</td>
+      <td>#</td>
+    </tr>
+  </tbody>
+</table>
+<div class="actions">
+  <a href="#" class="button primary">Filters</a>
+  <a href="#" class="button">Compare Players</a>
+  <a href="#" class="button">Ask In Chat</a>
+</div>
+{% endblock %}

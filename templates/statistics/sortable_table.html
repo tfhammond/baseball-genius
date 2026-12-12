@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Team Batting Splits | BatLab{% endblock %}
+{% block breadcrumb %}
+<p class="breadcrumb ruled">Statistics Organization</p>
+{% endblock %}
+{% block content %}
+<h1>Team Statistics</h1>
+<p class="subtext">
+  TEAM STATISTICS
+</p>
+<table class="stats-table">
+  <thead>
+    <tr>
+      <th>Team</th>
+      <th>AB</th>
+      <th>TB</th>
+      <th>SLG ↓</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>team 1</td><td>#</td><td>#</td><td>#</td></tr>
+    <tr><td>team 2</td><td>#</td><td>#</td><td>#</td></tr>
+    <tr><td>team 3</td><td>#</td><td>#</td><td>#</td></tr>
+    <tr><td>team 4</td><td>#</td><td>#</td><td>#</td></tr>
+  </tbody>
+</table>
+<div class="actions">
+  <a href="#" class="button primary">SLG Ascending</a>
+  <a href="#" class="button">Show Chart</a>
+  <a href="#" class="button">Edit Filters</a>
+</div>
+{% endblock %}
