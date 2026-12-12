@@ -249,12 +249,13 @@ class Presentation(TestCase):
         self.assertNotContains(response, 'aria-label="Main"')
         self.assertNotContains(response, "Log out")
 
-    def test_member_sidebar_is_dashboard_and_log_out_only(self):
+    def test_member_sidebar_has_dashboard_and_log_out_and_no_unbuilt_pages(self):
         self.client.force_login(make_user())
         response = self.client.get("/dashboard/")
         self.assertContains(response, '<a href="/dashboard/" aria-current="page">Dashboard</a>', html=True)
         self.assertContains(response, '<a href="/logout/">Log out</a>', html=True)
-        for absent in ("Simulations", "Live Games", "Statistics Organization", "Chat Interface", "History"):
+        # Statistics Organization, Chat Interface and Help are covered in tests/test_navigation.py.
+        for absent in ("Simulations", "Live Games", "History", "Settings"):
             self.assertNotContains(response, absent)
 
     def test_logout_page_uses_the_dark_theme_and_marks_log_out(self):
