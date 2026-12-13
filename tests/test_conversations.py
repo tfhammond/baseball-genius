@@ -66,13 +66,12 @@ class NewConversation(TestCase):
         other = get_user_model().objects.create_user(
             username="other@example.com", email="other@example.com", password=PASSWORD
         )
-        keys = []
-        for user in (self.user, other):
-            self.client.force_login(user)
-            response = self.client.get("/chat/new/")
-            keys.append(f"batlab:new-conversation-draft:{user.pk}")
-            self.assertContains(response, f'data-draft-key="{keys[-1]}"')
-        self.assertNotEqual(keys[0], keys[1])
+        self.assertNotEqual(self.user.pk, other.pk)
+        prefix = "batlab:new-conversation-draft:"
+        self.client.force_login(other)
+        response = self.client.get("/chat/new/")
+        self.assertContains(response, 'data-draft-key="' + prefix + str(other.pk) + '"')
+        self.assertNotContains(response, 'data-draft-key="' + prefix + str(self.user.pk) + '"')
 
     def test_draft_script_only_on_the_draft_page(self):
         self.client.force_login(self.user)
