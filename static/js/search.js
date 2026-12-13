@@ -30,8 +30,8 @@ function yearRange(item) {
   if (first != null && last != null) {
     return first === last ? `${first}` : `${first}-${last}`;
   }
-  if (first != null) return `from ${first}`;
-  if (last != null) return `until ${last}`;
+  if (first != null) return `${first}, last year unavailable`;
+  if (last != null) return `first year unavailable, ${last}`;
   return "years unavailable";
 }
 
