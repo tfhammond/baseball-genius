@@ -12,7 +12,8 @@ GLOSSARY_TERMS = (
         "name": "On-base percentage",
         "metric": "obp",
         "definition": (
-            "How often a batter reaches base by a hit, walk, or hit by pitch."
+            "How often a batter reaches base by a hit, walk, or hit by pitch, "
+            "out of at-bats, walks, hit-by-pitches and sacrifice flies."
         ),
     },
     {

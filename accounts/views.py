@@ -73,14 +73,19 @@ def dashboard(request):
 @require_http_methods(["GET"])
 def glossary(request):
     """List baseball terms, with an exact abbreviation lookup."""
-    query = request.GET.get("q", "").strip().upper()
+    query = request.GET.get("q", "").strip()
     terms = GLOSSARY_TERMS
     if query:
-        terms = tuple(term for term in terms if term["abbreviation"] == query)
+        terms = tuple(
+            term for term in terms if term["abbreviation"] == query.upper()
+        )
+    # "AVG, OBP, SLG and ERA", built from the terms so the subtext cannot drift.
+    abbreviations = [term["abbreviation"] for term in GLOSSARY_TERMS]
+    listed = ", ".join(abbreviations[:-1]) + " and " + abbreviations[-1]
     return render(
         request,
         "glossary.html",
-        {"terms": terms, "query": request.GET.get("q", "")},
+        {"terms": terms, "query": query, "abbreviations": listed},
     )
 
 

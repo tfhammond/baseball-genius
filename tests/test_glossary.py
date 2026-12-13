@@ -35,6 +35,31 @@ class Glossary(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "No glossary term matches")
 
+    def test_subtext_names_every_term(self):
+        response = self.client.get("/help/")
+        self.assertContains(response, "What AVG, OBP, SLG and ERA measure, in plain words.")
+
+    def test_whitespace_only_query_lists_every_term(self):
+        response = self.client.get("/help/", {"q": "   "})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["terms"]), 4)
+        self.assertNotContains(response, "Show all terms")
+        self.assertNotContains(response, "No glossary term matches")
+
+    def test_query_is_stripped_before_lookup(self):
+        response = self.client.get("/help/", {"q": "  era "})
+        self.assertContains(response, "Earned run average")
+        self.assertContains(response, 'value="era"')
+
+    def test_query_is_escaped(self):
+        probe = '<script>alert("x")</script>'
+        response = self.client.get("/help/", {"q": probe})
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, probe)
+        self.assertContains(
+            response, "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;", count=2
+        )
+
     def test_page_requires_login(self):
         self.client.logout()
         response = self.client.get("/help/")
