@@ -6,13 +6,18 @@ const selectedKind = document.getElementById("selected-kind");
 const selectedName = document.getElementById("selected-name");
 const clearSelectionBtn = document.getElementById("clear-selection");
 
-const SEARCH_FAILED = "Search could not be completed. Check your connection and try again.";
+// Fetch itself rejected: the request never got a response.
+const NETWORK_FAILED = "Search could not be completed. Check your connection and try again.";
+// A response came back but was not OK and had no message of its own, or was not JSON.
+const SERVER_FAILED = "Search could not be completed because the server returned an error. Try again in a moment.";
+const TRUNCATED = "More players or teams match. Type more of the name to narrow the list.";
+const SELECTED_LABELS = { player: "Selected player:", team: "Selected team:" };
 
 let debounceTimer = null;
 let controller = null;
 
 function clearResults() {
-  resultsBox.innerHTML = "";
+  resultsBox.replaceChildren();
 }
 
 function showMessage(message, cssClass = "") {
@@ -101,52 +106,54 @@ async function performSearch(query) {
   controller = new AbortController();
   showMessage("Searching...", "search-loading");
 
+  let response;
   try {
-    const response = await fetch(
+    response = await fetch(
       `/api/search/?q=${encodeURIComponent(query)}`,
       {
         credentials: "same-origin",
         signal: controller.signal
       }
     );
-
-    let data = null;
-    try {
-      data = await response.json();
-    } catch {
-      if (!response.ok) {
-        clearResults();
-        showMessage(SEARCH_FAILED, "search-error");
-        return;
-      }
-    }
-
-    if (!response.ok && (!data || !data.status)) {
-      clearResults();
-      showMessage(SEARCH_FAILED, "search-error");
-      return;
-    }
-
-    if (data.status === "ok") {
-      showMessage("");
-      if (!data.results || data.results.length === 0) {
-        clearResults();
-        showMessage("No players or teams found.", "search-empty");
-        return;
-      }
-      renderResults(data.results);
-      return;
-    }
-
-    clearResults();
-    showMessage(data.message || SEARCH_FAILED, "search-error");
   } catch (error) {
     if (error.name === "AbortError") {
       return;
     }
     clearResults();
-    showMessage(SEARCH_FAILED, "search-error");
+    showMessage(NETWORK_FAILED, "search-error");
+    return;
   }
+
+  let data = null;
+  try {
+    data = await response.json();
+  } catch (error) {
+    if (error.name === "AbortError") {
+      return;
+    }
+    data = null;
+  }
+
+  if (!data || typeof data !== "object" || !data.status) {
+    clearResults();
+    showMessage(SERVER_FAILED, "search-error");
+    return;
+  }
+
+  if (data.status === "ok" && response.ok) {
+    const results = Array.isArray(data.results) ? data.results : [];
+    if (results.length === 0) {
+      clearResults();
+      showMessage(`No players or teams match "${query}".`, "search-empty");
+      return;
+    }
+    renderResults(results);
+    showMessage(data.truncated ? TRUNCATED : "");
+    return;
+  }
+
+  clearResults();
+  showMessage(data.message || SERVER_FAILED, "search-error");
 }
 
 if (searchBox) {
@@ -169,7 +176,7 @@ if (resultsBox) {
     showMessage("");
 
     if (selectedPanel && selectedKind && selectedName) {
-      selectedKind.textContent = kind;
+      selectedKind.textContent = SELECTED_LABELS[kind] ?? "";
       selectedName.textContent = label;
       selectedPanel.dataset.selectedKind = kind;
       selectedPanel.dataset.selectedId = id;

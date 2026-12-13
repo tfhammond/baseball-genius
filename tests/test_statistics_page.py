@@ -91,3 +91,43 @@ class NamesakeTeams(TestCase):
         self.assertIn("item.shares_name", source)
         self.assertIn("item.first_year", source)
         self.assertIn("item.last_year", source)
+
+
+class SearchScriptText(TestCase):
+    """Text checks on static/js/search.js; there is no JavaScript runner to execute it."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.source = SEARCH_JS.read_text(encoding="utf-8")
+
+    def test_network_and_server_failures_have_separate_messages(self):
+        self.assertIn(
+            'const NETWORK_FAILED = "Search could not be completed. Check your connection and try again.";',
+            self.source,
+        )
+        self.assertIn(
+            'const SERVER_FAILED = "Search could not be completed because the server returned an error. '
+            'Try again in a moment.";',
+            self.source,
+        )
+        self.assertIn("showMessage(data.message || SERVER_FAILED", self.source)
+        self.assertNotIn("Request failed", self.source)
+
+    def test_truncated_note_uses_the_neutral_status_style(self):
+        self.assertIn(
+            'const TRUNCATED = "More players or teams match. Type more of the name to narrow the list.";',
+            self.source,
+        )
+        self.assertIn('showMessage(data.truncated ? TRUNCATED : "");', self.source)
+
+    def test_empty_state_echoes_the_query(self):
+        self.assertIn('showMessage(`No players or teams match "${query}".`, "search-empty");', self.source)
+
+    def test_selected_labels_are_plain(self):
+        self.assertIn('{ player: "Selected player:", team: "Selected team:" }', self.source)
+
+    def test_text_is_set_with_textcontent_never_innerhtml(self):
+        self.assertIn("statusBox.textContent = message;", self.source)
+        self.assertNotIn("innerHTML", self.source)
+        self.assertNotIn("insertAdjacentHTML", self.source)
