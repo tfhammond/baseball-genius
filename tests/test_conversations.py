@@ -36,11 +36,21 @@ class NewConversation(TestCase):
         ):
             self.assertContains(response, text)
 
+    def test_draft_page_disallows_http_caching(self):
+        self.client.force_login(self.user)
+        response = self.client.get("/chat/new/")
+        self.assertIn("no-store", response.headers["Cache-Control"])
+
     def test_draft_starts_empty_even_if_the_url_carries_text(self):
         self.client.force_login(self.user)
         response = self.client.get("/chat/new/?message=last+question")
         self.assertNotContains(response, "last question")
-        self.assertContains(response, '<textarea id="id_message" name="message" rows="2"></textarea>', html=True)
+        self.assertContains(
+            response,
+            '<textarea id="id_message" name="message" rows="2" autocomplete="off" '
+            f'data-draft-key="batlab:new-conversation-draft:{self.user.pk}"></textarea>',
+            html=True,
+        )
 
     def test_signed_out_user_is_sent_to_log_in_and_back(self):
         response = self.client.get("/chat/new/")
@@ -49,3 +59,26 @@ class NewConversation(TestCase):
     def test_only_get_is_allowed(self):
         self.client.force_login(self.user)
         self.assertEqual(self.client.post("/chat/new/").status_code, 405)
+
+    def test_draft_script_is_loaded_and_found_by_the_static_finders(self):
+        from django.contrib.staticfiles import finders
+
+        self.client.force_login(self.user)
+        response = self.client.get("/chat/new/")
+        self.assertContains(response, '<script src="/static/js/draft.js" defer></script>', html=True)
+        self.assertIsNotNone(finders.find("js/draft.js"))
+
+    def test_each_account_gets_its_own_draft_key(self):
+        other = get_user_model().objects.create_user(
+            username="other@example.com", email="other@example.com", password=PASSWORD
+        )
+        self.assertNotEqual(self.user.pk, other.pk)
+        prefix = "batlab:new-conversation-draft:"
+        self.client.force_login(other)
+        response = self.client.get("/chat/new/")
+        self.assertContains(response, 'data-draft-key="' + prefix + str(other.pk) + '"')
+        self.assertNotContains(response, 'data-draft-key="' + prefix + str(self.user.pk) + '"')
+
+    def test_draft_script_only_on_the_draft_page(self):
+        self.client.force_login(self.user)
+        self.assertNotContains(self.client.get("/dashboard/"), "draft.js")
