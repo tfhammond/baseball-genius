@@ -1,11 +1,8 @@
 /*
-  Keeps the new conversation draft in this browser (SCRUM-128, work plan: "draft state kept in
-  the browser for the initial demo"). Nothing is sent to the server.
-
-  The draft is saved under a key that includes the signed-in user's id, so a second account on
-  the same browser does not get it in its message box. The text stays in localStorage, even after
-  logout, until the box is emptied. If storage is blocked (private mode, full quota) the box still
-  works; the text just is not kept.
+  Keep the new conversation draft in this browser (SCRUM-128). Nothing is sent to the server.
+  Each account has its own key. Drafts remain in localStorage after logout and anyone with
+  access to this browser profile can inspect them. Clearing the box removes the key.
+  When Send is implemented, clear it after a successful send.
 */
 (function () {
   "use strict";
@@ -36,12 +33,26 @@
     }
   }
 
-  var saved = read();
-  if (saved !== null && box.value === "") {
-    box.value = saved;
+  // The user may have started typing while this deferred script was loading.
+  if (box.value !== "") {
+    write(box.value);
+  } else {
+    box.value = read() || "";
   }
 
   box.addEventListener("input", function () {
     write(box.value);
+  });
+
+  // A history entry can outlive the login that supplied its draft key.
+  window.addEventListener("pagehide", function () {
+    box.readOnly = true;
+    box.value = "";
+  });
+
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+      window.location.reload();
+    }
   });
 })();

@@ -36,13 +36,19 @@ class NewConversation(TestCase):
         ):
             self.assertContains(response, text)
 
+    def test_draft_page_disallows_http_caching(self):
+        self.client.force_login(self.user)
+        response = self.client.get("/chat/new/")
+        self.assertIn("no-store", response.headers["Cache-Control"])
+
     def test_draft_starts_empty_even_if_the_url_carries_text(self):
         self.client.force_login(self.user)
         response = self.client.get("/chat/new/?message=last+question")
         self.assertNotContains(response, "last question")
         self.assertContains(
             response,
-            f'<textarea id="id_message" name="message" rows="2" data-draft-key="batlab:new-conversation-draft:{self.user.pk}"></textarea>',
+            '<textarea id="id_message" name="message" rows="2" autocomplete="off" '
+            f'data-draft-key="batlab:new-conversation-draft:{self.user.pk}"></textarea>',
             html=True,
         )
 
