@@ -3,7 +3,8 @@
   the browser for the initial demo"). Nothing is sent to the server.
 
   The draft is saved under a key that includes the signed-in user's id, so a second account on
-  the same browser never sees it. If storage is blocked (private mode, full quota) the box still
+  the same browser does not get it in its message box. The text stays in localStorage, even after
+  logout, until the box is emptied. If storage is blocked (private mode, full quota) the box still
   works; the text just is not kept.
 */
 (function () {
