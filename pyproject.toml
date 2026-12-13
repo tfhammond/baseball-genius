@@ -13,3 +13,6 @@ dependencies = [
 ingest = [
     "pybaseballstats==0.6.5",
 ]
+browser-tests = [
+    "playwright>=1.50,<2",
+]

@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 
 [[package]]
@@ -196,6 +196,9 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+browser-tests = [
+    { name = "playwright" },
+]
 ingest = [
     { name = "pybaseballstats" },
 ]
@@ -209,6 +212,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+browser-tests = [{ name = "playwright", specifier = ">=1.50,<2" }]
 ingest = [{ name = "pybaseballstats", specifier = "==0.6.5" }]
 
 [[package]]

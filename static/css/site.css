@@ -380,6 +380,39 @@ body.theme-dark {
   margin: 0;
   padding-left: 1.25rem;
 }
+
+/* Help glossary */
+
+.glossary-search {
+  max-width: 24rem;
+}
+
+.glossary-terms {
+  margin-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.glossary-term {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.glossary-term h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.glossary-term h2 span {
+  margin-left: 0.35rem;
+  font-weight: 400;
+}
+
+.glossary-term p,
+.glossary-empty {
+  margin: 0;
+  color: var(--muted);
+}
 /* Chat draft (H28, new conversation) */
 
 .chat-draft {

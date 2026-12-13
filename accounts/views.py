@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from .forms import LoginForm, SignupForm
+from .glossary import GLOSSARY_TERMS
 
 
 @require_http_methods(["GET"])
@@ -66,6 +67,21 @@ def logout_view(request):
 @require_http_methods(["GET"])
 def dashboard(request):
     return render(request, "dashboard.html")
+
+
+@login_required
+@require_http_methods(["GET"])
+def glossary(request):
+    """List baseball terms, with an exact abbreviation lookup."""
+    query = request.GET.get("q", "").strip().upper()
+    terms = GLOSSARY_TERMS
+    if query:
+        terms = tuple(term for term in terms if term["abbreviation"] == query)
+    return render(
+        request,
+        "glossary.html",
+        {"terms": terms, "query": request.GET.get("q", "")},
+    )
 
 @login_required
 @require_http_methods(["GET"])
