@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}New conversation | Baseball Analysis{% endblock %}
+{% block body_class %}theme-dark{% endblock %}
+{% block breadcrumb %}<p class="breadcrumb">Chat Interface</p>{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>What would you like to know?</h1>
+    <p class="subtext">New conversation · No previous context</p>
+  </div>
+  <section class="chat-draft" aria-label="Conversation">
+    <p class="chat-speaker">Baseball analyst</p>
+    <p class="chat-prompt">Ask about players, teams, league leaders, or a specific situation.</p>
+  </section>
+  <form class="message-box">
+    <label for="id_message">Message your analyst</label>
+    <div class="message-row">
+      <textarea id="id_message" name="message" rows="2"></textarea>
+      <button type="submit" class="button primary" disabled>Send</button>
+    </div>
+  </form>
+{% endblock %}
