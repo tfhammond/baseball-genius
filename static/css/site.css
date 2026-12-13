@@ -339,6 +339,97 @@ body.theme-dark {
   background: var(--gold-hover);
 }
 
+/* Search */
+
+.search-wrapper {
+  margin-top: 2rem;
+}
+
+.search-status {
+  margin-top: 1rem;
+  min-height: 1.5rem;
+}
+
+.search-loading {
+  color: var(--muted);
+}
+
+.search-empty {
+  color: var(--muted);
+}
+
+.search-error {
+  color: var(--error);
+}
+
+.search-results {
+  margin-top: 1.5rem;
+}
+
+.result-group {
+  margin-bottom: 2rem;
+}
+
+.result-group h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.result-group ul {
+  max-width: 36rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+/* One clickable row per player or team: a plain list, no bullets. */
+.search-result-item {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-result-item:hover {
+  background: var(--secondary);
+}
+
+.search-result-item:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+.result-years {
+  color: var(--muted);
+}
+
+.selected-subject {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  max-width: 36rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.selected-subject[hidden] {
+  display: none;
+}
+
+.selected-label {
+  margin: 0;
+}
+
 /* Chat draft (H28, new conversation) */
 
 .chat-draft {
