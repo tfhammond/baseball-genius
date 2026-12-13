@@ -73,7 +73,7 @@ Chosen by the authors of the accounts pull request (`feature/auth-signup-login-l
 
 - **Login by email.** The built-in Django `User`, with the lowercased email stored as both username and email. Answers the use case 2 versus entity-relationship diagram question below for now.
 - **Server-rendered Django templates plus one plain CSS file** (`static/css/site.css`), no framework, no build step; the only script is `static/js/draft.js` for the chat draft. The JSON adapter at `/api/stats/` stays for the statistical tools. Details in `frontend-conventions`.
-- **Pages only when their feature is built:** no placeholders; the signed-in sidebar has `Dashboard` and `Log out` only.
+- **Pages only when their feature is built:** no placeholders. The signed-in sidebar lists `Dashboard`, then each built page (`Statistics Organization`, `Chat Interface`, `Help`) only once its URL name is registered, then `Log out`; see `frontend-conventions`.
 - **Signup reveals that an email is already registered**, an accepted trade-off for a clear message.
 - **No login rate limiting yet.** `security-auditor` must review it before any public deployment.
 - **Before any public deployment, for `/health/`:** each anonymous probe opens a database connection (Neon) and nothing rate-limits it; `CONN_MAX_AGE` and a rate limit are for `devops-engineer` and `security-auditor`. A host health checker that sends an IP address as the Host header gets 400 from `ALLOWED_HOSTS` until the host is configured.
