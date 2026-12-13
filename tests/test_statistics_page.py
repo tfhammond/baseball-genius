@@ -131,3 +131,7 @@ class SearchScriptText(TestCase):
         self.assertIn("statusBox.textContent = message;", self.source)
         self.assertNotIn("innerHTML", self.source)
         self.assertNotIn("insertAdjacentHTML", self.source)
+
+    def test_minimum_length_counts_code_points_like_the_server(self):
+        self.assertIn("if ([...query].length < 2) {", self.source)
+        self.assertNotIn("if (query.length < 2) {", self.source)

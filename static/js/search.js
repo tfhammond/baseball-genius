@@ -97,7 +97,8 @@ async function performSearch(query) {
     controller = null;
   }
 
-  if (query.length < 2) {
+  // Count code points, as the server does, so an emoji is one character.
+  if ([...query].length < 2) {
     clearResults();
     showMessage("");
     return;
