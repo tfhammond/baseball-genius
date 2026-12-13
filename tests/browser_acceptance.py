@@ -18,6 +18,7 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
 from ingestion.queries.service import Service
+from tests.django_db import setUpModule, tearDownModule  # noqa: F401
 
 PASSWORD = "curveball-ledger-4412"
 SNAPSHOT_ID = "b" * 32
@@ -190,19 +191,24 @@ class BrowserAcceptance(StaticLiveServerTestCase):
             self._login(page, self._make_user(browser_name))
             page.goto(f"{self.live_server_url}/statistics/")
             page.get_by_label("Search players or teams").fill("NotAPlayer")
-            page.get_by_text("No players or teams found.").wait_for()
+            page.get_by_text('No players or teams match "NotAPlayer".').wait_for()
 
         self._each_browser(run)
 
     def test_search_error_state(self):
         def run(page, browser_name):
             self._login(page, self._make_user(browser_name))
-            with patch.object(Service, "connection", side_effect=duckdb.IOException("fixture read failed")):
+            failure = duckdb.IOException("fixture read failed")
+            # The view logs the read failure with its traceback; capture it so
+            # the expected error is checked instead of printed.
+            with patch.object(Service, "connection", side_effect=failure), \
+                    self.assertLogs("search.views", "ERROR") as logs:
                 page.goto(f"{self.live_server_url}/statistics/")
                 page.get_by_label("Search players or teams").fill("Bader")
                 page.get_by_text(
                     "Search could not read the statistics data. Try again."
                 ).wait_for()
+            self.assertIn("search could not read the snapshot or catalog", logs.output[0])
 
         self._each_browser(run)
 
