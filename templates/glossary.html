@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Help | Baseball Analysis{% endblock %}
+{% block breadcrumb %}<p class="breadcrumb ruled">Help</p>{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>Baseball glossary</h1>
+    <p class="subtext">What {{ abbreviations }} measure, in plain words.</p>
+  </div>
+  <form method="get" action="{% url 'glossary' %}" class="glossary-search">
+    <div class="field">
+      <label for="glossary-query">Search by abbreviation</label>
+      <input id="glossary-query" name="q" type="search" value="{{ query }}" autocomplete="off">
+    </div>
+    <div class="actions">
+      <button type="submit" class="button primary">Search</button>
+      {% if query %}<a class="button" href="{% url 'glossary' %}">Show all terms</a>{% endif %}
+    </div>
+  </form>
+  <section aria-label="Glossary terms" class="glossary-terms">
+    {% for term in terms %}
+      <article class="glossary-term">
+        <h2><abbr title="{{ term.name }}">{{ term.abbreviation }}</abbr> <span>{{ term.name }}</span></h2>
+        <p>{{ term.definition }}</p>
+      </article>
+    {% empty %}
+      <p role="status" class="glossary-empty">No glossary term matches “{{ query }}”.</p>
+    {% endfor %}
+  </section>
+{% endblock %}

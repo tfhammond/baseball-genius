@@ -215,8 +215,11 @@ class Publication(unittest.TestCase):
         self.assertEqual(active(self.root)[1], self.first)
 
     def test_invalid_candidate(self):
-        with self.path.open("a") as f:
-            f.write("sample,2000,2,B,NL,7,0,0,0,0,0,0,0\n")
+        # Match the checked-out fixture's line ending. WSL can append LF to a
+        # CRLF checkout on /mnt/c, which DuckDB's CSV sniffer rejects.
+        newline = b"\r\n" if b"\r\n" in self.path.read_bytes() else b"\n"
+        with self.path.open("ab") as f:
+            f.write(b"sample,2000,2,B,NL,7,0,0,0,0,0,0,0" + newline)
         with self.assertRaisesRegex(ValueError, "conflicting key"):
             self.build()
         self.assertEqual(active(self.root)[1], self.first)

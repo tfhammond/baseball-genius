@@ -78,6 +78,8 @@ Use the Chrome tools (load them in one ToolSearch call, get tab context, open a 
 - The console, filtered on `error|warn`, after a fresh load.
 - Firefox as well as Chrome when layout or JavaScript behaviour is new.
 
+The opt-in browser acceptance suite is documented in [`documentation/browser-testing.md`](../../../documentation/browser-testing.md). It runs with the guarded Django test runner and the `browser-tests` dependency group; keep it separate from `unittest discover` so the offline suite does not require browser binaries.
+
 Read exact text and ordering with `find` or `read_page` rather than guessing from a screenshot.
 
 ## 7. Running a Test Specification case
