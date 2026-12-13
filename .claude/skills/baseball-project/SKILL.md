@@ -5,7 +5,7 @@ description: "The state and shape of the BatLab project: what is built versus on
 
 # The project: state, plan, constraints, decisions
 
-Knowledge, read on 2026-12-02 from the documents in `documentation/` and from the repository itself. "What exists", "Chosen, pending team confirmation" and "Not decided" were re-read on 2026-12-05 against the `feature/auth-signup-login-logout` branch. When this skill and the code disagree about what exists, the code is right and this skill is stale; tell `docs-writer`.
+Knowledge, read on 2026-12-02 from the documents in `documentation/` and from the repository itself. "What exists", "Chosen, pending team confirmation" and "Not decided" were re-read on 2026-12-05 against the `feature/auth-signup-login-logout` branch, and "What exists" and "Chosen, pending team confirmation" again on 2026-12-12 against PR #12 with `main` merged in. When this skill and the code disagree about what exists, the code is right and this skill is stale; tell `docs-writer`.
 
 ## What it is, in one line
 
@@ -22,9 +22,10 @@ A senior project (CECS 491A, Senior Project I) by a team of five: a web applicat
 | Offline tests and release verification | `tests/`, `ingestion/reports/` |
 | Accounts: welcome page, signup, login and logout by email, a minimal dashboard (heading and email) | `accounts/`, `templates/`, `static/css/site.css` |
 | Health check: `GET /health/`, JSON, no login, database and statistics snapshot checks (SCRUM-119) | `config/health.py` |
-| Player and team search API (JSON only, no page yet): `GET /api/search/`, partial name matching over the active snapshot | `search/`, `ingestion/queries/search.py` |
+| Player and team search API: `GET /api/search/`, partial name matching over the active snapshot | `search/`, `ingestion/queries/search.py` |
+| Statistics Organization page (H18) at `/statistics/`, login required: the search box with loading, empty and error states and a selected player or team | `templates/statistics/organization.html`, `static/js/search.js`, `accounts/views.py` |
 
-The account screens (F4 / UC 1 to 2), Django signup, login and logout (F3 to 5), and the health endpoint (SCRUM-119) are on `main`. PR #8 (`feature/search-endpoint`, SCRUM-120) adds the F3 to 5 search endpoint that calls the name lookup. The search page (F5, SCRUM-130), glossary and navigation beyond the dashboard remain planned. The New Conversation button and blank chat draft (SCRUM-126, SCRUM-127) are on branch `feature/SCRUM-126-new-conversation-button`; keeping the draft in the browser (SCRUM-128) is next, along with the conversation agent, other product screens and simulations. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
+The account screens (F4 / UC 1 to 2), Django signup, login and logout (F3 to 5), and the health endpoint (SCRUM-119) are on `main`. So are the search endpoint (PR #8, SCRUM-120), the New Conversation button and blank chat draft (PR #9, SCRUM-126 and SCRUM-127) and the sidebar navigation (PR #10, SCRUM-125). The Statistics Organization page with player and team search (F5, SCRUM-129 to 132) is PR #12, on `main` once it merges; the rest of that screen (league leaders, filters, comparison) and the glossary remain planned. Keeping the draft in the browser (SCRUM-128) is next, along with the conversation agent, other product screens and simulations. The release coverage report documents the current data. [Ingestion documentation](../../../documentation/ingestion/README.md)
 
 ## The plan
 
@@ -72,8 +73,8 @@ The dependencies inside it: the search endpoint needs the name lookup; the accou
 Chosen by the authors of the accounts pull request (`feature/auth-signup-login-logout`, 2026-12-05), not yet agreed by the team. Treat them as the current pattern, and raise a disagreement with the product manager rather than changing them in passing.
 
 - **Login by email.** The built-in Django `User`, with the lowercased email stored as both username and email. Answers the use case 2 versus entity-relationship diagram question below for now.
-- **Server-rendered Django templates plus one plain CSS file** (`static/css/site.css`), no JavaScript, no framework, no build step. The JSON adapter at `/api/stats/` stays for the statistical tools. Details in `frontend-conventions`.
-- **Pages only when their feature is built:** no placeholders; the signed-in sidebar has `Dashboard` and `Log out` only.
+- **Server-rendered Django templates, one plain CSS file** (`static/css/site.css`) **and small plain scripts in `static/js/`**, no framework, no JavaScript library, no build step, no CDN. The scripts are `search.js` (the Statistics Organization search box, PR #12). The JSON adapter at `/api/stats/` stays for the statistical tools. Details in `frontend-conventions`.
+- **Pages only when their feature is built:** no placeholders; the signed-in sidebar shows an entry only when its page's URL name is registered (see `frontend-conventions`).
 - **Signup reveals that an email is already registered**, an accepted trade-off for a clear message.
 - **No login rate limiting yet.** `security-auditor` must review it before any public deployment.
 - **Before any public deployment, for `/health/`:** each anonymous probe opens a database connection (Neon) and nothing rate-limits it; `CONN_MAX_AGE` and a rate limit are for `devops-engineer` and `security-auditor`. A host health checker that sends an IP address as the Host header gets 400 from `ALLOWED_HOSTS` until the host is configured.
@@ -133,7 +134,7 @@ Ask the team; do not assume.
 - The web host, and whether there will be a staging environment (the Test Specification assumes one).
 - The simulation and prediction models.
 - Scope of future data expansion. The active snapshot advertises its supported methods and metrics through `describe_capabilities`.
-- How the browser talks to Django: provisionally server-rendered templates with no framework or build step (see "Chosen, pending team confirmation"); whether JavaScript or JSON endpoints join them for chat and tables is open, as is the chart library.
+- How the browser talks to Django: provisionally server-rendered templates plus small plain scripts that call JSON endpoints, with no framework or build step (see "Chosen, pending team confirmation"); how chat and tables will do it is open, as is the chart library.
 - A linter, a formatter, CI. (The test runner is provisionally `unittest discover` on in-memory SQLite.)
 - Who may merge a pull request, and whether a review is required first.
 - The calendar date of week 1.
