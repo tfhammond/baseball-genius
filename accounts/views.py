@@ -83,10 +83,8 @@ def glossary(request):
         {"terms": terms, "query": request.GET.get("q", "")},
     )
 
+
 @login_required
 @require_http_methods(["GET"])
 def statistics_organization(request):
-    return render(
-        request,
-        "statistics/organization.html"
-    )
+    return render(request, "statistics/organization.html")

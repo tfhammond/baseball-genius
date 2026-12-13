@@ -1,13 +1,12 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Statistics Organization | BatLab{% endblock %}
+{% block title %}Statistics Organization | Baseball Analysis{% endblock %}
 {% block breadcrumb %}
 <p class="breadcrumb ruled">Statistics Organization</p>
 {% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1>Find the numbers that matter</h1>
-  <p class="subtext">Explore baseball through data.</p>
+  <h1>Find the numbers that matter.</h1>
 </div>
 <div class="search-wrapper">
   <div class="field">
@@ -18,6 +17,7 @@
       id="search-box"
       type="text"
       autocomplete="off"
+      maxlength="100"
       placeholder="Enter a player or team name">
   </div>
   <div
@@ -32,15 +32,10 @@
 </div>
 <div id="selected-subject" class="selected-subject" hidden>
   <p class="selected-label">
-    Selected <span id="selected-kind"></span>:
+    <span id="selected-kind"></span>
     <strong id="selected-name"></strong>
   </p>
   <button type="button" id="clear-selection" class="button">Clear selection</button>
-</div>
-<div class="actions">
-  <a href="#" class="button primary">Player Results</a>
-  <a href="#" class="button">Team Results</a>
-  <a href="#" class="button">League Leaders</a>
 </div>
 <script src="{% static 'js/search.js' %}"></script>
 {% endblock %}
