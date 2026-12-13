@@ -51,8 +51,8 @@ class BrowserAcceptance(StaticLiveServerTestCase):
             cls._restore_async_unsafe()
             super().tearDownClass()
             raise RuntimeError(
-                "Playwright could not launch a browser. In WSL, install its Linux "
-                "dependencies with `sudo .venv/bin/playwright install-deps chromium firefox`."
+                "Playwright could not launch a browser. On Linux or WSL, install its "
+                "system dependencies with `sudo .venv/bin/playwright install-deps chromium firefox`."
             ) from error
 
     @classmethod

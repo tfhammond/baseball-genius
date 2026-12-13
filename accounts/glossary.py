@@ -13,7 +13,7 @@ GLOSSARY_TERMS = (
         "metric": "obp",
         "definition": (
             "How often a batter reaches base by a hit, walk, or hit by pitch, "
-            "out of at-bats, walks, hit-by-pitches and sacrifice flies."
+            "out of at-bats, walks, times hit by a pitch and sacrifice flies."
         ),
     },
     {
